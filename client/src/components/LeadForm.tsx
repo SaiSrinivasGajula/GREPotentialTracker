@@ -110,11 +110,7 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                   </h3>
                   <div className="space-y-3">
                     <p className="text-gray-700">
-                      Thank you for completing the GRE assessment! Your score has been calculated and is ready to be sent to your email.
-                    </p>
-                    <div className="h-px bg-gray-200 my-2"></div>
-                    <p className="text-gray-700 font-medium">
-                      Complete the form to receive your detailed score report and personalized study recommendations.
+                      Get your GRE score instantly! Just fill out the form and we'll email your results plus custom study tips.
                     </p>
                   </div>
                 </div>
