@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Sparkles, GraduationCap, BrainCircuit, Clock, Globe } from "lucide-react";
 import { motion } from "framer-motion";
+import fjMascotPath from "@assets/fj_mascot.png";
 
 interface IntroSectionProps {
   onStartAssessment: () => void;
@@ -14,32 +15,54 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
           {/* Main Card */}
           <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden mb-12">
             <div className="bg-gradient-to-r from-primary/10 to-purple-100 px-6 py-8 md:px-12 md:py-14">
-              <div className="text-center max-w-3xl mx-auto">
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5 }}
-                  className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-md mb-8"
-                >
-                  <Sparkles className="h-5 w-5 text-primary" />
-                  <span className="text-sm font-medium text-gray-700">Free GRE Score Prediction</span>
-                </motion.div>
-                
-                <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-700 font-styrene">
-                  Predict Your GRE Score in 5 Minutes
-                </h1>
-                <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-8 font-styrene">
-                  Take our quick assessment to see your potential GRE score out of 340
-                </p>
-                
-                <div className="mb-8">
-                  <Button 
-                    onClick={onStartAssessment}
-                    className="bg-primary hover:bg-primary/90 text-white font-medium py-6 px-10 rounded-lg text-lg shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+              <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+                <div className="text-center md:text-left md:flex-1">
+                  <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-md mb-8"
                   >
-                    Start Quiz
-                  </Button>
+                    <Sparkles className="h-5 w-5 text-primary" />
+                    <span className="text-sm font-medium text-gray-700">Free GRE Score Prediction</span>
+                  </motion.div>
+                  
+                  <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-700 font-styrene">
+                    Predict Your GRE Score in 5 Minutes
+                  </h1>
+                  <p className="text-xl text-gray-600 max-w-2xl mx-auto md:mx-0 mb-8 font-styrene">
+                    Take our quick assessment to see your potential GRE score out of 340
+                  </p>
+                  
+                  <div className="mb-8">
+                    <Button 
+                      onClick={onStartAssessment}
+                      className="bg-primary hover:bg-primary/90 text-white font-medium py-6 px-10 rounded-lg text-lg shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
+                    >
+                      Start Quiz
+                    </Button>
+                  </div>
                 </div>
+                
+                {/* Mascot Image */}
+                <motion.div 
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ 
+                    duration: 0.6,
+                    delay: 0.2,
+                    type: "spring", 
+                    stiffness: 100 
+                  }}
+                  className="flex-shrink-0 relative"
+                >
+                  <img 
+                    src={fjMascotPath} 
+                    alt="Foreign Jaoo Mascot" 
+                    className="h-64 md:h-80 object-contain z-10 relative" 
+                  />
+                  <div className="absolute -bottom-4 -left-4 -right-4 h-8 bg-black/5 rounded-full blur-md transform rotate-3"></div>
+                </motion.div>
               </div>
             </div>
             

@@ -8,6 +8,8 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Timer } from "lucide-react";
 import AnimatedProgressTracker from "./AnimatedProgressTracker";
 import ConfettiCelebration from "./ConfettiCelebration";
 import QuizTimer from "./QuizTimer";
+import { motion } from "framer-motion";
+import fjMascotPath from "@assets/fj_mascot.png";
 
 interface AssessmentSectionProps {
   onComplete: (answers: Record<string, string>, scores: { 
@@ -89,10 +91,16 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
     }, 500);
   };
   
+  // State for showing mascot completion animation
+  const [showCompletionMascot, setShowCompletionMascot] = useState(false);
+  
   // Finish assessment and show results
   const finishAssessment = () => {
     // Show confetti celebration
     setShowConfetti(true);
+    
+    // Show mascot animation
+    setShowCompletionMascot(true);
     
     // Calculate completion time in seconds
     const completionTime = Math.floor((Date.now() - startTime) / 1000);
@@ -100,10 +108,13 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
     // Complete the assessment
     const scores = calculateScore(userAnswers);
     
-    // Send results after a short delay to allow confetti to show
+    // Send results after a delay to allow animations to complete
     setTimeout(() => {
-      onComplete(userAnswers, scores);
-    }, 1500);
+      setShowCompletionMascot(false);
+      setTimeout(() => {
+        onComplete(userAnswers, scores);
+      }, 500);
+    }, 2000);
   };
   
   // Handle answer selection with auto-submit
@@ -151,6 +162,53 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
     <section className="py-16 bg-gradient-to-b from-gray-50 to-white min-h-[80vh] flex items-center">
       {/* Confetti Celebration */}
       <ConfettiCelebration active={showConfetti} duration={3000} />
+      
+      {/* Mascot Completion Modal */}
+      {showCompletionMascot && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <motion.div 
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", damping: 12 }}
+            className="bg-white rounded-2xl p-8 max-w-md shadow-2xl relative overflow-hidden"
+          >
+            <div className="absolute top-0 left-0 right-0 h-24 bg-primary/10 rounded-t-2xl" />
+            
+            <div className="flex flex-col items-center relative z-10">
+              <motion.div
+                initial={{ y: 50, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.2 }}
+                className="mb-4"
+              >
+                <img 
+                  src={fjMascotPath} 
+                  alt="Foreign Jaoo Mascot" 
+                  className="h-40 w-40 object-contain" 
+                />
+              </motion.div>
+              
+              <motion.h3
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.4 }}
+                className="text-2xl font-bold text-center text-gray-800 mb-4 font-styrene"
+              >
+                Excellent Work!
+              </motion.h3>
+              
+              <motion.p
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.6 }}
+                className="text-lg text-center text-gray-600 font-styrene"
+              >
+                Your GRE assessment is complete. We're calculating your personalized score now...
+              </motion.p>
+            </div>
+          </motion.div>
+        </div>
+      )}
       
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto">

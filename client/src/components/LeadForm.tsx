@@ -13,6 +13,8 @@ import {
   FormMessage,
   FormDescription,
 } from "@/components/ui/form";
+import { motion } from "framer-motion";
+import fjMascotPath from "@assets/fj_mascot.png";
 import {
   Select,
   SelectContent,
@@ -304,9 +306,30 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
               
               {/* Right side - Info card */}
               <div className="order-1 lg:order-2 bg-gray-50 p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col justify-center">
-                <div className="mb-8">
-                  <h3 className="text-2xl font-semibold mb-4 text-gray-800 font-styrene">Ready to Unlock Your GRE Score</h3>
-                  <p className="text-gray-600 mb-6 font-styrene">
+                <div className="flex flex-col items-center mb-8">
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6 }}
+                    className="relative mb-6"
+                  >
+                    <img 
+                      src={fjMascotPath} 
+                      alt="Foreign Jaoo Mascot" 
+                      className="w-32 h-32 object-contain" 
+                    />
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ delay: 0.4, type: "spring", stiffness: 200 }}
+                      className="absolute -top-2 -right-2 bg-primary text-white text-xs font-bold px-2 py-1 rounded-full"
+                    >
+                      GRE Pro!
+                    </motion.div>
+                  </motion.div>
+                  
+                  <h3 className="text-2xl font-semibold mb-4 text-gray-800 font-styrene text-center">Ready to Unlock Your GRE Score</h3>
+                  <p className="text-gray-600 mb-6 font-styrene text-center">
                     You've completed our assessment, and we're excited to provide you with:
                   </p>
                   <ul className="space-y-4">
