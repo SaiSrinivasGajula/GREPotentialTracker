@@ -285,9 +285,9 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                       className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-5 px-6 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-lg flex items-center justify-center gap-2 mt-2"
                     >
                       {isSubmitting ? (
-                        "Submitting..."
+                        "Getting Your Results..."
                       ) : (
-                        <>Get My Score Report <ArrowRight className="w-5 h-5" /></>
+                        <>UNLOCK MY GRE SCORE NOW! <ArrowRight className="w-5 h-5" /></>
                       )}
                     </Button>
                   </form>
@@ -318,9 +318,9 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                     </motion.div>
                   </motion.div>
                   
-                  <h3 className="text-2xl font-semibold mb-4 text-gray-800 font-styrene text-center">Ready to Unlock Your GRE Score</h3>
+                  <h3 className="text-2xl font-semibold mb-4 text-gray-800 font-styrene text-center">📊 YOUR GRE SCORE IS READY!</h3>
                   <p className="text-gray-600 mb-6 font-styrene text-center">
-                    You've completed our assessment, and we're excited to provide you with:
+                    You crushed the assessment! Now get:
                   </p>
                   <ul className="space-y-4">
                     <li className="flex items-start gap-3">
@@ -328,8 +328,8 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                         <CheckCircle2 className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <span className="font-medium text-gray-800">Detailed GRE Score Analysis</span>
-                        <p className="text-sm text-gray-600">Your predicted performance on both verbal and quantitative sections</p>
+                        <span className="font-medium text-gray-800">🔥 Score Breakdown</span>
+                        <p className="text-sm text-gray-600">See where you crushed it and where you need to level up</p>
                       </div>
                     </li>
                     <li className="flex items-start gap-3">
@@ -337,8 +337,8 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                         <CheckCircle2 className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <span className="font-medium text-gray-800">Personalized Study Tips</span>
-                        <p className="text-sm text-gray-600">Custom recommendations based on your assessment results</p>
+                        <span className="font-medium text-gray-800">💯 Custom Study Hacks</span>
+                        <p className="text-sm text-gray-600">Based on your unique strengths and weaknesses</p>
                       </div>
                     </li>
                     <li className="flex items-start gap-3">
@@ -346,15 +346,18 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                         <CheckCircle2 className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <span className="font-medium text-gray-800">Instant Email Delivery</span>
-                        <p className="text-sm text-gray-600">Your results delivered securely to your inbox</p>
+                        <span className="font-medium text-gray-800">⚡ Instant Results</span>
+                        <p className="text-sm text-gray-600">Straight to your inbox, no waiting</p>
                       </div>
                     </li>
                   </ul>
                 </div>
                 <div className="mt-auto text-center">
-                  <p className="text-sm text-gray-500 italic">
-                    Your score results will be sent exclusively to your email address for your privacy
+                  <p className="text-sm text-gray-500 font-bold uppercase py-2 px-3 bg-gray-100 rounded-lg">
+                    MISSION ACCOMPLISHED!
+                  </p>
+                  <p className="text-sm text-gray-600 mt-2">
+                    Drop your email below for your scores + study plan. Takes 5 seconds, helps you for months!
                   </p>
                 </div>
               </div>
