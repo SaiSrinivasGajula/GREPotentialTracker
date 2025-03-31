@@ -6,7 +6,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        styrene: ["Styrene", "sans-serif"],
+        styrene: ["PlayfairDisplay", "serif"],
+        heading: ["PlayfairDisplay", "serif"],
+        body: ["EBGaramond", "serif"],
       },
       borderRadius: {
         lg: "var(--radius)",
