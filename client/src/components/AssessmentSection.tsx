@@ -25,7 +25,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
   const [showConfetti, setShowConfetti] = useState(false);
   const [startTime] = useState<number>(Date.now());
   const [timerPaused, setTimerPaused] = useState(false);
-  const [timePerQuestion] = useState(90); // 90 seconds per question
+  const [timePerQuestion] = useState(60); // 60 seconds per question
   const [progressSteps, setProgressSteps] = useState<Array<{
     id: number;
     status: "completed" | "current" | "upcoming" | "incorrect";
