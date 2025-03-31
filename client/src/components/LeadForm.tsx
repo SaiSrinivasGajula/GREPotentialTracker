@@ -86,38 +86,34 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
   }
   
   return (
-    <section className="py-16 bg-gradient-to-b from-white to-gray-50 transition-all duration-500">
+    <section className="py-12 md:py-16 bg-gradient-to-b from-white to-gray-50 transition-all duration-500">
       <div className="container mx-auto px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">
-              Almost There! <span className="text-primary">Your Score Is Ready</span>
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800 tracking-tight">
+              <span className="text-primary">Congratulations!</span> Your Score Is Ready
             </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
               Complete your profile to receive your detailed GRE score report by email
-            </p>
-            <p className="mt-3 text-sm font-medium text-gray-500 max-w-2xl mx-auto">
-              Your score results will be sent exclusively to your email address for your privacy
             </p>
           </div>
           
-          <div className="bg-white rounded-xl shadow-xl p-8 md:p-10 border border-gray-100">
-            <div className="flex flex-col md:flex-row gap-8 mb-8">
-              <div className="md:w-1/2">
-                <div className="bg-primary/5 p-6 rounded-lg mb-6">
-                  <h3 className="text-xl font-semibold mb-3 flex items-center text-gray-800">
-                    <CheckCircle2 className="w-5 h-5 mr-2 text-primary" /> Assessment Completed!
-                  </h3>
-                  <div className="space-y-3">
-                    <p className="text-gray-700">
-                      Get your GRE score instantly! Just fill out the form and we'll email your results plus custom study tips.
-                    </p>
-                  </div>
-                </div>
-                <div className="h-4"></div>
+          <div className="bg-white rounded-2xl shadow-xl p-6 md:p-10 border border-gray-100">
+            {/* Message banner at the top */}
+            <div className="bg-primary/10 p-5 rounded-xl mb-8 flex items-start gap-3 border border-primary/20">
+              <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" /> 
+              <div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-1">Assessment Completed Successfully!</h3>
+                <p className="text-gray-700 font-medium">
+                  Get your GRE score instantly! Just fill out the form and we'll email your results plus custom study tips.
+                </p>
               </div>
-              
-              <div className="md:w-1/2">
+            </div>
+            
+            {/* Main content area */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+              {/* Left side - Form */}
+              <div className="order-2 lg:order-1">
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                     <FormField
@@ -125,16 +121,16 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                       name="name"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-gray-700">Full Name</FormLabel>
+                          <FormLabel className="text-gray-700 font-medium">Full Name</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Input 
                                 placeholder="John Doe" 
-                                className="pl-10 py-6 rounded-lg border-gray-200 focus:border-primary" 
+                                className="pl-10 py-5 rounded-lg border-gray-200 focus:border-primary shadow-sm" 
                                 {...field} 
                               />
                               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <span className="text-gray-400"><CheckCircle2 className="h-5 w-5" /></span>
+                                <span className="text-primary/70"><CheckCircle2 className="h-5 w-5" /></span>
                               </div>
                             </div>
                           </FormControl>
@@ -148,16 +144,16 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-gray-700">Email Address</FormLabel>
+                          <FormLabel className="text-gray-700 font-medium">Email Address</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Input 
                                 placeholder="you@example.com" 
-                                className="pl-10 py-6 rounded-lg border-gray-200 focus:border-primary" 
+                                className="pl-10 py-5 rounded-lg border-gray-200 focus:border-primary shadow-sm" 
                                 {...field} 
                               />
                               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <span className="text-gray-400"><Mail className="h-5 w-5" /></span>
+                                <span className="text-primary/70"><Mail className="h-5 w-5" /></span>
                               </div>
                             </div>
                           </FormControl>
@@ -171,16 +167,16 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                       name="phone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-gray-700">Phone Number</FormLabel>
+                          <FormLabel className="text-gray-700 font-medium">Phone Number</FormLabel>
                           <FormControl>
                             <div className="relative">
                               <Input 
                                 placeholder="+1 (555) 123-4567" 
-                                className="pl-10 py-6 rounded-lg border-gray-200 focus:border-primary" 
+                                className="pl-10 py-5 rounded-lg border-gray-200 focus:border-primary shadow-sm" 
                                 {...field} 
                               />
                               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <span className="text-gray-400"><Phone className="h-5 w-5" /></span>
+                                <span className="text-primary/70"><Phone className="h-5 w-5" /></span>
                               </div>
                             </div>
                           </FormControl>
@@ -195,18 +191,18 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                         name="education"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-gray-700">Education Level</FormLabel>
+                            <FormLabel className="text-gray-700 font-medium">Education Level</FormLabel>
                             <Select 
                               onValueChange={field.onChange} 
                               defaultValue={field.value}
                             >
                               <FormControl>
                                 <div className="relative">
-                                  <SelectTrigger className="pl-10 py-6 rounded-lg border-gray-200 focus:border-primary">
+                                  <SelectTrigger className="pl-10 py-5 rounded-lg border-gray-200 focus:border-primary shadow-sm">
                                     <SelectValue placeholder="Select level" />
                                   </SelectTrigger>
                                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <span className="text-gray-400"><BookOpen className="h-5 w-5" /></span>
+                                    <span className="text-primary/70"><BookOpen className="h-5 w-5" /></span>
                                   </div>
                                 </div>
                               </FormControl>
@@ -228,13 +224,8 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                         name="targetCountries"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-gray-700">
-                              <div className="flex items-center">
-                                <Globe className="w-5 h-5 mr-2 text-gray-400" />
-                                <span>Target Countries</span>
-                              </div>
-                            </FormLabel>
-                            <div className="grid grid-cols-2 gap-2 border border-gray-200 rounded-lg p-3">
+                            <FormLabel className="text-gray-700 font-medium">Target Countries</FormLabel>
+                            <div className="grid grid-cols-2 gap-2 border border-gray-200 rounded-lg p-3 shadow-sm">
                               {[
                                 { id: "usa", label: "USA" },
                                 { id: "uk", label: "UK" },
@@ -278,7 +269,7 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                       control={form.control}
                       name="consent"
                       render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 py-4">
+                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 py-4 mt-2">
                           <FormControl>
                             <Checkbox
                               className="data-[state=checked]:bg-primary data-[state=checked]:border-primary mt-1"
@@ -299,16 +290,60 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                     <Button 
                       type="submit" 
                       disabled={isSubmitting}
-                      className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-6 px-6 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-lg flex items-center justify-center gap-2"
+                      className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-5 px-6 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-lg flex items-center justify-center gap-2 mt-2"
                     >
                       {isSubmitting ? (
                         "Submitting..."
                       ) : (
-                        <>Get My Detailed Score Report <ArrowRight className="w-5 h-5" /></>
+                        <>Get My Score Report <ArrowRight className="w-5 h-5" /></>
                       )}
                     </Button>
                   </form>
                 </Form>
+              </div>
+              
+              {/* Right side - Info card */}
+              <div className="order-1 lg:order-2 bg-gray-50 p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col justify-center">
+                <div className="mb-8">
+                  <h3 className="text-2xl font-semibold mb-4 text-gray-800">Ready to Unlock Your GRE Score</h3>
+                  <p className="text-gray-600 mb-6">
+                    You've completed our assessment, and we're excited to provide you with:
+                  </p>
+                  <ul className="space-y-4">
+                    <li className="flex items-start gap-3">
+                      <div className="bg-primary/20 rounded-full p-1 mt-0.5">
+                        <CheckCircle2 className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <span className="font-medium text-gray-800">Detailed GRE Score Analysis</span>
+                        <p className="text-sm text-gray-600">Your predicted performance on both verbal and quantitative sections</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <div className="bg-primary/20 rounded-full p-1 mt-0.5">
+                        <CheckCircle2 className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <span className="font-medium text-gray-800">Personalized Study Tips</span>
+                        <p className="text-sm text-gray-600">Custom recommendations based on your assessment results</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <div className="bg-primary/20 rounded-full p-1 mt-0.5">
+                        <CheckCircle2 className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <span className="font-medium text-gray-800">Instant Email Delivery</span>
+                        <p className="text-sm text-gray-600">Your results delivered securely to your inbox</p>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+                <div className="mt-auto text-center">
+                  <p className="text-sm text-gray-500 italic">
+                    Your score results will be sent exclusively to your email address for your privacy
+                  </p>
+                </div>
               </div>
             </div>
           </div>
