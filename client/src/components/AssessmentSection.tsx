@@ -24,6 +24,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
   const [showConfetti, setShowConfetti] = useState(false);
   const [startTime] = useState<number>(Date.now());
   const [timerPaused, setTimerPaused] = useState(false);
+  const [timerSuccessMode, setTimerSuccessMode] = useState(false);
   const [timePerQuestion] = useState(60); // 60 seconds per question
   const totalQuestions = questions.length;
   
@@ -41,7 +42,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
       });
     }
     
-    // Pause the timer
+    // Pause the timer and show timeout state (not success)
     setTimerPaused(true);
     
     // Move to next question after a brief pause
@@ -49,10 +50,11 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
       if (currentQuestion < totalQuestions) {
         setCurrentQuestion(currentQuestion + 1);
         setTimerPaused(false);
+        setTimerSuccessMode(false);
       } else {
         finishAssessment();
       }
-    }, 500);
+    }, 800);
   };
   
   // State for showing mascot completion animation
@@ -91,18 +93,20 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
       [`question-${currentQuestion}`]: value
     });
     
-    // Pause the timer to show success state
+    // Pause the timer and show success state in the QuizTimer component
     setTimerPaused(true);
+    setTimerSuccessMode(true);
     
     // Auto proceed to next question after a short delay
     setTimeout(() => {
       if (currentQuestion < totalQuestions) {
         setCurrentQuestion(currentQuestion + 1);
         setTimerPaused(false);
+        setTimerSuccessMode(false);
       } else {
         finishAssessment();
       }
-    }, 800); // Delay to show the selected answer before proceeding
+    }, 1200); // Longer delay to show the success state before proceeding
   };
   
   // Handle navigation
@@ -185,6 +189,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
             totalQuestions={totalQuestions}
             onTimeUp={handleTimeUp}
             paused={timerPaused}
+            successMode={timerSuccessMode}
           />
           
           {/* Progress Bar and Question Type */}

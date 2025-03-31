@@ -9,6 +9,7 @@ interface QuizTimerProps {
   totalQuestions: number;
   onTimeUp?: () => void;
   paused?: boolean;
+  successMode?: boolean;
 }
 
 // Character faces for different motivational states
@@ -57,7 +58,8 @@ export default function QuizTimer({
   questionNumber, 
   totalQuestions,
   onTimeUp,
-  paused = false
+  paused = false,
+  successMode = false
 }: QuizTimerProps) {
   const [timeRemaining, setTimeRemaining] = useState(initialTime);
   const [motivationPhase, setMotivationPhase] = useState<'normal' | 'hurry' | 'critical' | 'success'>('normal');
@@ -65,6 +67,17 @@ export default function QuizTimer({
   const [currentPhrase, setCurrentPhrase] = useState(0);
   const [showCharacter, setShowCharacter] = useState(true);
   const timerRef = useRef<HTMLDivElement>(null);
+  const prevQuestionRef = useRef(questionNumber);
+  
+  // Reset timer when question changes
+  useEffect(() => {
+    if (prevQuestionRef.current !== questionNumber) {
+      setTimeRemaining(initialTime);
+      setMotivationPhase('normal');
+      setPulseEffect(false);
+      prevQuestionRef.current = questionNumber;
+    }
+  }, [questionNumber, initialTime]);
   
   // Calculate percentage of time remaining
   const percentageRemaining = (timeRemaining / initialTime) * 100;
@@ -132,8 +145,13 @@ export default function QuizTimer({
     }
   }, [timeRemaining, paused, motivationPhase]);
 
-  // Set motivation phase based on time remaining
+  // Set motivation phase based on time remaining or success mode
   useEffect(() => {
+    if (paused && successMode) {
+      setMotivationPhase('success');
+      return;
+    }
+    
     if (timeRemaining === 0 || paused) return;
     
     if (percentageRemaining <= 25) {
@@ -143,7 +161,7 @@ export default function QuizTimer({
     } else {
       setMotivationPhase('normal');
     }
-  }, [timeRemaining, percentageRemaining, paused]);
+  }, [timeRemaining, percentageRemaining, paused, successMode]);
 
   // Determine color based on time remaining
   const getTimerColor = () => {
@@ -255,9 +273,9 @@ export default function QuizTimer({
             motivationPhase === 'success' ? "bg-green-500" : 
             "bg-primary"
           )}
-          style={{ width: `${percentageRemaining}%` }}
+          style={{ width: successMode ? '100%' : `${percentageRemaining}%` }}
           animate={{ 
-            width: `${percentageRemaining}%`,
+            width: successMode ? '100%' : `${percentageRemaining}%`,
           }}
           transition={{ duration: 0.3 }}
         >
