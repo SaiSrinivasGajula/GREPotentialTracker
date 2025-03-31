@@ -13,9 +13,9 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         {/* Main Card */}
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden mb-6">
-          <div className="bg-gradient-to-r from-primary/10 to-purple-100 px-5 py-6 md:px-8 md:py-8">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6">
-              <div className="text-center md:text-left md:flex-1">
+          <div className="bg-gradient-to-r from-primary/10 to-purple-100 px-5 py-8 md:px-8 md:py-10 relative">
+            <div className="flex flex-col items-center justify-between gap-4">
+              <div className="text-center w-full max-w-xl mx-auto pb-2">
                 <motion.div 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -29,11 +29,11 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
                 <h1 className="font-heading-lg mb-3 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-700">
                   Predict Your GRE Score in 5 Minutes
                 </h1>
-                <p className="font-body-md text-gray-600 mb-5">
+                <p className="font-body-md text-gray-600 mb-5 mx-auto max-w-lg">
                   Take our quick assessment to see your potential GRE score out of 340
                 </p>
                 
-                <div className="mb-4">
+                <div className="mb-2">
                   <Button 
                     onClick={onStartAssessment}
                     className="bg-primary hover:bg-primary/90 text-white font-medium py-3 px-8 rounded-lg text-base shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
@@ -53,14 +53,14 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
                   type: "spring", 
                   stiffness: 100 
                 }}
-                className="flex-shrink-0 relative"
+                className="hidden md:block absolute top-6 right-8"
               >
                 <img 
                   src={fjMascotPath} 
                   alt="Foreign Jaoo Mascot" 
-                  className="h-52 md:h-60 object-contain z-10 relative" 
+                  className="h-32 w-auto object-contain z-10 relative" 
                 />
-                <div className="absolute -bottom-3 -left-3 -right-3 h-6 bg-black/5 rounded-full blur-md transform rotate-3"></div>
+                <div className="absolute -bottom-2 -left-2 -right-2 h-4 bg-black/5 rounded-full blur-md transform rotate-3"></div>
               </motion.div>
             </div>
           </div>
