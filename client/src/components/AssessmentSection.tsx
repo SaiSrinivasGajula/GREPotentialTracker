@@ -62,12 +62,34 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
   // Update progress
   const progressPercentage = (currentQuestion / totalQuestions) * 100;
   
-  // Handle answer selection
+  // Handle answer selection with auto-submit
   const handleAnswerChange = (value: string) => {
+    // Update answers
     setUserAnswers({
       ...userAnswers,
       [`question-${currentQuestion}`]: value
     });
+    
+    // Auto proceed to next question after a short delay
+    setTimeout(() => {
+      if (currentQuestion < totalQuestions) {
+        setCurrentQuestion(currentQuestion + 1);
+      } else {
+        // Show confetti celebration
+        setShowConfetti(true);
+        
+        // Calculate completion time in seconds
+        const completionTime = Math.floor((Date.now() - startTime) / 1000);
+        
+        // Complete the assessment
+        const scores = calculateScore(userAnswers);
+        
+        // Send results after a short delay to allow confetti to show
+        setTimeout(() => {
+          onComplete(userAnswers, scores);
+        }, 1500);
+      }
+    }, 800); // Delay to show the selected answer before proceeding
   };
   
   // Handle navigation
@@ -182,17 +204,9 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
             >
               <ArrowLeft className="h-4 w-4" /> Previous
             </Button>
-            <Button
-              onClick={handleNext}
-              disabled={!currentAnswer}
-              className="px-6 py-2.5 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 disabled:opacity-50 flex items-center gap-2 shadow-md hover:shadow-lg transition-all disabled:cursor-not-allowed"
-            >
-              {currentQuestion === totalQuestions ? (
-                <>Finish Assessment<CheckCircle2 className="h-4 w-4" /></>
-              ) : (
-                <>Next<ArrowRight className="h-4 w-4" /></>
-              )}
-            </Button>
+            <div className="text-sm text-gray-500 italic">
+              Select an answer to continue automatically
+            </div>
           </div>
         </div>
       </div>
