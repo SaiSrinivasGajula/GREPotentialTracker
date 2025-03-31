@@ -15,7 +15,7 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden mb-6">
           <div className="bg-gradient-to-r from-primary/10 to-purple-100 px-5 py-8 md:px-8 md:py-12 relative">
             <div className="flex flex-col items-center justify-between gap-4">
-              <div className="text-center w-full max-w-lg mx-auto pb-2 md:pr-16">
+              <div className="text-center w-full max-w-lg mx-auto pb-2 md:pr-32">
                 <motion.div 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -53,12 +53,12 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
                   type: "spring", 
                   stiffness: 100 
                 }}
-                className="hidden md:block absolute top-1/2 -translate-y-1/2 right-14"
+                className="hidden md:block absolute top-1/2 -translate-y-1/2 right-24"
               >
                 <img 
                   src={fjMascotPath} 
                   alt="Foreign Jaoo Mascot" 
-                  className="h-48 w-auto object-contain z-10 relative" 
+                  className="h-56 w-auto object-contain z-10 relative" 
                 />
                 <div className="absolute -bottom-3 -left-3 -right-3 h-6 bg-black/5 rounded-full blur-md transform rotate-3"></div>
               </motion.div>
