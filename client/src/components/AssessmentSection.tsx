@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { questions, calculateScore } from "@/lib/questions";
+import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 
 interface AssessmentSectionProps {
   onComplete: (answers: Record<string, string>, scores: { 
@@ -51,52 +52,65 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
   const currentAnswer = userAnswers[`question-${currentQuestion}`] || "";
   
   return (
-    <section className="py-12 bg-gray-50 transition-all duration-500">
+    <section className="py-16 bg-gradient-to-b from-gray-50 to-white min-h-[80vh] flex items-center">
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto">
-          {/* Progress Bar */}
+          {/* Progress Bar and Question Type */}
           <div className="mb-8">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-sm font-medium text-gray-700">
-                Question {currentQuestion} of {totalQuestions}
-              </span>
+            <div className="flex justify-between items-center mb-3">
+              <div className="flex items-center">
+                <span className="inline-block px-3 py-1 bg-primary/10 text-primary text-sm font-medium rounded-full mr-2">
+                  {question.type === "quantitative" ? "Quantitative" : "Verbal"} Reasoning
+                </span>
+                <span className="text-sm font-medium text-gray-600">
+                  Question {currentQuestion} of {totalQuestions}
+                </span>
+              </div>
               <span className="text-sm font-medium text-primary">
-                {Math.round(progressPercentage)}%
+                {Math.round(progressPercentage)}% Complete
               </span>
             </div>
-            <Progress value={progressPercentage} className="h-2.5" />
+            <Progress value={progressPercentage} className="h-3 bg-gray-100" />
           </div>
           
           {/* Question Container */}
-          <div className="bg-white rounded-lg shadow-lg p-6 md:p-8 mb-6">
-            <h3 className="text-xl font-semibold mb-4">{question.title}</h3>
-            <p className="mb-6">{question.text}</p>
+          <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-8">
+            <div className="bg-primary/5 px-8 py-4 border-b border-gray-100">
+              <h3 className="text-xl font-semibold text-gray-800">{question.title}</h3>
+            </div>
             
-            <RadioGroup 
-              value={currentAnswer} 
-              onValueChange={handleAnswerChange}
-              className="space-y-3"
-            >
-              {question.options.map((option, idx) => (
-                <div 
-                  key={idx} 
-                  className="flex items-start p-4 border border-gray-200 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors"
-                  onClick={() => handleAnswerChange(option.value)}
-                >
-                  <RadioGroupItem 
-                    value={option.value} 
-                    id={`option-${idx}`} 
-                    className="mt-1 mr-3"
-                  />
-                  <Label 
-                    htmlFor={`option-${idx}`}
-                    className="cursor-pointer flex-1"
+            <div className="p-8">
+              <p className="text-gray-700 mb-8 text-lg">{question.text}</p>
+              
+              <RadioGroup 
+                value={currentAnswer} 
+                onValueChange={handleAnswerChange}
+                className="space-y-4"
+              >
+                {question.options.map((option, idx) => (
+                  <div 
+                    key={idx} 
+                    className={`flex items-center p-4 border ${currentAnswer === option.value ? 'border-primary bg-primary/5' : 'border-gray-200'} rounded-lg hover:border-primary/50 hover:bg-gray-50 cursor-pointer transition-all duration-200`}
+                    onClick={() => handleAnswerChange(option.value)}
                   >
-                    {option.text}
-                  </Label>
-                </div>
-              ))}
-            </RadioGroup>
+                    <RadioGroupItem 
+                      value={option.value} 
+                      id={`option-${idx}`} 
+                      className="mr-4"
+                    />
+                    <Label 
+                      htmlFor={`option-${idx}`}
+                      className="cursor-pointer flex-1 font-medium text-gray-700"
+                    >
+                      {option.text}
+                    </Label>
+                    {currentAnswer === option.value && (
+                      <CheckCircle2 className="h-5 w-5 text-primary ml-2" />
+                    )}
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
           </div>
           
           {/* Navigation Buttons */}
@@ -105,16 +119,20 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
               variant="outline"
               onClick={handlePrevious}
               disabled={currentQuestion === 1}
-              className="px-6 py-2 border border-gray-300 rounded-md text-gray-500 bg-white font-medium disabled:opacity-50"
+              className="px-6 py-2.5 border border-gray-300 rounded-lg text-gray-700 bg-white font-medium hover:bg-gray-50 disabled:opacity-50 flex items-center gap-2 transition-all"
             >
-              Previous
+              <ArrowLeft className="h-4 w-4" /> Previous
             </Button>
             <Button
               onClick={handleNext}
               disabled={!currentAnswer}
-              className="px-6 py-2 bg-primary text-white rounded-md font-medium hover:bg-blue-600 disabled:opacity-50"
+              className="px-6 py-2.5 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 disabled:opacity-50 flex items-center gap-2 shadow-md hover:shadow-lg transition-all disabled:cursor-not-allowed"
             >
-              {currentQuestion === totalQuestions ? "Finish" : "Next"}
+              {currentQuestion === totalQuestions ? (
+                <>Finish Assessment<CheckCircle2 className="h-4 w-4" /></>
+              ) : (
+                <>Next<ArrowRight className="h-4 w-4" /></>
+              )}
             </Button>
           </div>
         </div>
