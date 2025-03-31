@@ -16,9 +16,6 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
               Take our quick assessment to see your potential GRE score out of 340
             </p>
-            <p className="mt-4 text-gray-600 max-w-2xl mx-auto">
-              Understanding your baseline GRE score can help you create an effective study plan and set realistic goals for your study abroad journey.
-            </p>
             <p className="mt-6 text-sm font-semibold text-primary">
               Helping 500+ students achieve their study abroad dreams
             </p>
