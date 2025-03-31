@@ -101,16 +101,6 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
           </div>
           
           <div className="bg-white rounded-2xl shadow-xl p-6 md:p-10 border border-gray-100">
-            {/* Message banner at the top */}
-            <div className="bg-gray-50 p-5 rounded-xl mb-8 flex items-start gap-3 border border-gray-200">
-              <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" /> 
-              <div>
-                <h3 className="text-lg font-semibold text-gray-800 mb-1">Assessment Completed Successfully!</h3>
-                <p className="text-gray-700 font-medium">
-                  Get your GRE score instantly! Just fill out the form and we'll email your results plus custom study tips.
-                </p>
-              </div>
-            </div>
             
             {/* Main content area */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
