@@ -91,10 +91,13 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">
-              Almost There! <span className="text-primary">Get Your GRE Score</span>
+              Almost There! <span className="text-primary">Your Score Is Ready</span>
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Complete your profile to receive your detailed score report and personalized study abroad guidance
+              Complete your profile to receive your detailed GRE score report by email
+            </p>
+            <p className="mt-3 text-sm font-medium text-gray-500 max-w-2xl mx-auto">
+              Your score results will be sent exclusively to your email address for your privacy
             </p>
           </div>
           
@@ -103,22 +106,16 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
               <div className="md:w-1/2">
                 <div className="bg-primary/5 p-6 rounded-lg mb-6">
                   <h3 className="text-xl font-semibold mb-3 flex items-center text-gray-800">
-                    <CheckCircle2 className="w-5 h-5 mr-2 text-primary" /> Your Assessment Results
+                    <CheckCircle2 className="w-5 h-5 mr-2 text-primary" /> Assessment Completed!
                   </h3>
                   <div className="space-y-3">
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-600">Quantitative Reasoning:</span>
-                      <span className="font-semibold text-gray-800">{scores.quantitative}/170</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-600">Verbal Reasoning:</span>
-                      <span className="font-semibold text-gray-800">{scores.verbal}/170</span>
-                    </div>
+                    <p className="text-gray-700">
+                      Thank you for completing the GRE assessment! Your score has been calculated and is ready to be sent to your email.
+                    </p>
                     <div className="h-px bg-gray-200 my-2"></div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-700 font-medium">Total Score:</span>
-                      <span className="font-bold text-lg text-primary">{scores.total}/340</span>
-                    </div>
+                    <p className="text-gray-700 font-medium">
+                      Complete the form to receive your detailed score report and personalized study recommendations.
+                    </p>
                   </div>
                 </div>
                 <p className="text-gray-600 text-sm mb-6">

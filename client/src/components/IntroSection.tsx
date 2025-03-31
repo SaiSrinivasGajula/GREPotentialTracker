@@ -11,10 +11,16 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
             <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-700">
-              Test Your GRE Readiness
+              Predict Your GRE Score in 5 Minutes
             </h1>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Discover your estimated GRE score and unlock your study abroad potential with our quick 10-question assessment
+              Take our quick assessment to see your potential GRE score out of 340
+            </p>
+            <p className="mt-4 text-gray-600 max-w-2xl mx-auto">
+              Understanding your baseline GRE score can help you create an effective study plan and set realistic goals for your study abroad journey.
+            </p>
+            <p className="mt-6 text-sm font-semibold text-primary">
+              Helping 500+ students achieve their study abroad dreams
             </p>
           </div>
           
@@ -42,7 +48,7 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
                   onClick={onStartAssessment}
                   className="bg-primary hover:bg-primary/90 text-white font-medium py-6 px-10 rounded-lg text-lg shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
                 >
-                  Start Assessment
+                  Start Quiz
                 </Button>
               </div>
             </div>
@@ -70,6 +76,16 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
               <h3 className="font-semibold text-xl mb-3 text-gray-800">Expert Guidance</h3>
               <p className="text-gray-600">Receive personalized advice from our advisors to boost your study abroad journey</p>
             </div>
+          </div>
+          
+          {/* Prominent centered button */}
+          <div className="text-center mt-12">
+            <Button 
+              onClick={onStartAssessment}
+              className="bg-primary hover:bg-primary/90 text-white font-medium py-5 px-10 rounded-lg text-lg shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1 mx-auto"
+            >
+              Start Quiz
+            </Button>
           </div>
         </div>
       </div>

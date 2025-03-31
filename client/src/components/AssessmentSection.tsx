@@ -40,16 +40,15 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
     setProgressSteps(steps);
   }, []);
   
-  // Update progress steps when current question changes
+  // Update progress steps when current question changes - now only showing progress, not correctness
   useEffect(() => {
     if (progressSteps.length === 0) return;
     
     setProgressSteps(prev => 
       prev.map(step => {
         if (step.id < currentQuestion) {
-          const questionKey = `question-${step.id}`;
-          const isCorrect = userAnswers[questionKey] === questions[step.id - 1].correctAnswer;
-          return { ...step, status: isCorrect ? "completed" : "incorrect" };
+          // Mark as completed without showing correctness
+          return { ...step, status: "completed" };
         } else if (step.id === currentQuestion) {
           return { ...step, status: "current" };
         } else {
@@ -57,7 +56,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
         }
       })
     );
-  }, [currentQuestion, userAnswers]);
+  }, [currentQuestion]);
   
   // Update progress
   const progressPercentage = (currentQuestion / totalQuestions) * 100;

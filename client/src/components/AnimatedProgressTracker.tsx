@@ -60,9 +60,6 @@ export default function AnimatedProgressTracker({
                   {step.status === "completed" && (
                     <Check size={18} className="text-white" />
                   )}
-                  {step.status === "incorrect" && (
-                    <X size={18} className="text-white" />
-                  )}
                   {step.status === "current" && (
                     <div className="w-3 h-3 bg-white rounded-full" />
                   )}
@@ -108,18 +105,16 @@ export default function AnimatedProgressTracker({
   );
 }
 
-// Helper functions for dynamic styling
+// Helper functions for dynamic styling - now only showing progress, not correctness
 function getStepClassNames(step: ProgressStep): string {
   if (step.status === "completed") {
-    return "bg-emerald-500 border-emerald-500";
-  }
-  if (step.status === "incorrect") {
-    return "bg-red-500 border-red-500";
+    return "bg-primary border-primary"; // Using primary color for all completed steps
   }
   if (step.status === "current") {
     return "bg-primary border-primary";
   }
   
+  // Default styling based on question type
   if (step.type === "quantitative") {
     return "bg-white border-emerald-200";
   }
