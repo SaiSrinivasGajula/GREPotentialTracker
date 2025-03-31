@@ -5,7 +5,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { questions, calculateScore } from "@/lib/questions";
 import { ArrowLeft, ArrowRight, CheckCircle2, Timer } from "lucide-react";
-import AnimatedProgressTracker from "./AnimatedProgressTracker";
 import ConfettiCelebration from "./ConfettiCelebration";
 import QuizTimer from "./QuizTimer";
 import { motion } from "framer-motion";
@@ -26,42 +25,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
   const [startTime] = useState<number>(Date.now());
   const [timerPaused, setTimerPaused] = useState(false);
   const [timePerQuestion] = useState(60); // 60 seconds per question
-  const [progressSteps, setProgressSteps] = useState<Array<{
-    id: number;
-    status: "completed" | "current" | "upcoming" | "incorrect";
-    type: "quantitative" | "verbal";
-  }>>([]);
   const totalQuestions = questions.length;
-  
-  // Initialize progress steps
-  useEffect(() => {
-    const steps = questions.map((q, index) => ({
-      id: index + 1,
-      status: index + 1 === currentQuestion 
-        ? "current" as const 
-        : "upcoming" as const,
-      type: q.type
-    }));
-    setProgressSteps(steps);
-  }, []);
-  
-  // Update progress steps when current question changes - now only showing progress, not correctness
-  useEffect(() => {
-    if (progressSteps.length === 0) return;
-    
-    setProgressSteps(prev => 
-      prev.map(step => {
-        if (step.id < currentQuestion) {
-          // Mark as completed without showing correctness
-          return { ...step, status: "completed" };
-        } else if (step.id === currentQuestion) {
-          return { ...step, status: "current" };
-        } else {
-          return { ...step, status: "upcoming" };
-        }
-      })
-    );
-  }, [currentQuestion]);
   
   // Update progress
   const progressPercentage = (currentQuestion / totalQuestions) * 100;
@@ -212,12 +176,6 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
       
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto">
-          {/* Animated Progress Tracker */}
-          <AnimatedProgressTracker 
-            steps={progressSteps} 
-            currentStep={currentQuestion} 
-          />
-          
           {/* Quiz Timer with motivational animations */}
           <QuizTimer
             initialTime={timePerQuestion}
