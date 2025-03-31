@@ -5,6 +5,14 @@ import { log } from './vite';
 // Create email transporter with fallback mechanism
 let transporter: nodemailer.Transporter;
 
+// Log all SMTP settings for debugging (without showing the full password)
+log(`SMTP_HOST: ${process.env.SMTP_HOST}`, 'email');
+log(`SMTP_PORT: ${process.env.SMTP_PORT}`, 'email');
+log(`SMTP_SECURE: ${process.env.SMTP_SECURE}`, 'email');
+log(`SMTP_USER: ${process.env.SMTP_USER}`, 'email');
+log(`SMTP_FROM: ${process.env.SMTP_FROM}`, 'email');
+log(`SMTP_PASSWORD: ${process.env.SMTP_PASSWORD ? '[password set]' : '[password missing]'}`, 'email');
+
 try {
   // Try to create a real transporter with the provided credentials
   transporter = nodemailer.createTransport({
@@ -18,28 +26,63 @@ try {
     tls: {
       // Don't fail on invalid certs
       rejectUnauthorized: false
-    }
+    },
+    debug: true, // Enable debug output
+    logger: true  // Log information to the console
   });
   
   log('Email transport created with provided credentials', 'email');
+  
+  // Verify the connection configuration
+  transporter.verify(function(error, success) {
+    if (error) {
+      log(`SMTP verification failed: ${error instanceof Error ? error.message : String(error)}`, 'email');
+    } else {
+      log(`SMTP Server is ready to take our messages: ${success}`, 'email');
+    }
+  });
+  
 } catch (error) {
   log(`Error creating email transport: ${error instanceof Error ? error.message : String(error)}`, 'email');
   
-  // Create a fallback "ethereal" test account
-  transporter = nodemailer.createTransport({
-    host: 'smtp.ethereal.email',
-    port: 587,
-    secure: false,
-    auth: {
-      user: 'ethereal.user@ethereal.email',
-      pass: 'ethereal_pass',
-    },
-  });
+  // Create a fallback "ethereal" test account for testing
+  log('Attempting to create Ethereal test account...', 'email');
   
-  log('Using fallback email transport for development', 'email');
+  nodemailer.createTestAccount((err, account) => {
+    if (err) {
+      log(`Could not create Ethereal test account: ${err.message}`, 'email');
+      
+      // Final fallback to a simple transporter
+      transporter = nodemailer.createTransport({
+        host: 'smtp.ethereal.email',
+        port: 587,
+        secure: false,
+        auth: {
+          user: 'ethereal.user@ethereal.email',
+          pass: 'ethereal_pass',
+        },
+      });
+      
+      log('Using fallback email transport for development', 'email');
+    } else {
+      log(`Test account created: ${account.user}`, 'email');
+      
+      transporter = nodemailer.createTransport({
+        host: account.smtp.host,
+        port: account.smtp.port,
+        secure: account.smtp.secure,
+        auth: {
+          user: account.user,
+          pass: account.pass,
+        },
+      });
+      
+      log('Using Ethereal test email transport', 'email');
+    }
+  });
 }
 
-// Don't verify - we'll handle errors during send operations
+// Log email transport state
 log('Email transport initialized and ready to use', 'email');
 
 export interface EmailService {
@@ -49,6 +92,8 @@ export interface EmailService {
 class NodemailerEmailService implements EmailService {
   async sendScoreEmail(lead: Lead): Promise<boolean> {
     try {
+      log(`Attempting to send email to: ${lead.email}`, 'email');
+      
       // Create HTML for the score email
       const html = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -102,18 +147,55 @@ class NodemailerEmailService implements EmailService {
         </div>
       `;
 
+      // Prepare the from field correctly
+      let fromEmail = process.env.SMTP_FROM || 'info@foreignjaoo.com';
+      // If SMTP_FROM contains both a name and an email, parse it
+      if (fromEmail.includes(' ') && !fromEmail.includes('"') && !fromEmail.includes('<')) {
+        const parts = fromEmail.split(' ');
+        const email = parts.pop() || '';
+        const name = parts.join(' ');
+        fromEmail = `"${name}" <${email}>`;
+      } else if (!fromEmail.includes('<')) {
+        // If it's just an email without brackets, format it properly
+        fromEmail = `"Foreign Jaoo" <${fromEmail}>`;
+      }
+      
       // Send the email
-      const info = await transporter.sendMail({
-        from: `"Foreign Jaoo" <${process.env.SMTP_FROM || 'info@foreignjaoo.com'}>`,
+      const mailOptions = {
+        from: fromEmail,
         to: lead.email,
         subject: 'Your GRE Assessment Results',
         html: html,
-      });
+      };
+      
+      log(`Mail options: ${JSON.stringify({...mailOptions, html: '[HTML content]'})}`, 'email');
+      
+      const info = await transporter.sendMail(mailOptions);
 
       log(`Email sent: ${info.messageId}`, 'email');
+      
+      // If using Ethereal, provide the URL to view the email
+      if (info.messageUrl) {
+        log(`Preview URL: ${info.messageUrl}`, 'email');
+      }
+      
+      // Add detailed delivery info
+      if (info.accepted && info.accepted.length > 0) {
+        log(`Accepted recipients: ${info.accepted.join(', ')}`, 'email');
+      }
+      
+      if (info.rejected && info.rejected.length > 0) {
+        log(`Rejected recipients: ${info.rejected.join(', ')}`, 'email');
+      }
+      
       return true;
     } catch (error) {
       log(`Failed to send email: ${error instanceof Error ? error.message : String(error)}`, 'email');
+      
+      if (error instanceof Error && error.stack) {
+        log(`Error stack: ${error.stack}`, 'email');
+      }
+      
       return false;
     }
   }
