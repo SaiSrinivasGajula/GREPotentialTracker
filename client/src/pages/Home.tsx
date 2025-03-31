@@ -28,10 +28,10 @@ export default function Home() {
   };
   
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 text-dark">
+    <div className="min-h-screen flex flex-col bg-gray-50 text-dark overflow-x-hidden">
       <Header />
       
-      <main className="flex-grow">
+      <main className="flex-grow mx-auto w-full max-w-screen-xl">
         {currentSection === "intro" && (
           <IntroSection onStartAssessment={() => handleSectionChange("assessment")} />
         )}
