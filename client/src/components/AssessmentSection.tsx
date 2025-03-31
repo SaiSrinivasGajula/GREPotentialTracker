@@ -63,8 +63,10 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
     // Show confetti celebration
     setShowConfetti(true);
     
-    // Show mascot animation
-    setShowCompletionMascot(true);
+    // Show mascot animation with a small delay for better experience
+    setTimeout(() => {
+      setShowCompletionMascot(true);
+    }, 500);
     
     // Calculate completion time in seconds
     const completionTime = Math.floor((Date.now() - startTime) / 1000);
@@ -78,7 +80,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
       setTimeout(() => {
         onComplete(userAnswers, scores);
       }, 500);
-    }, 2000);
+    }, 3000); // Slightly longer delay for more satisfying celebration
   };
   
   // Handle answer selection with auto-submit
@@ -89,7 +91,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
       [`question-${currentQuestion}`]: value
     });
     
-    // Pause the timer
+    // Pause the timer to show success state
     setTimerPaused(true);
     
     // Auto proceed to next question after a short delay
@@ -218,10 +220,17 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
                 className="space-y-4"
               >
                 {question.options.map((option, idx) => (
-                  <div 
+                  <motion.div 
                     key={idx} 
                     className={`flex items-center p-4 border ${currentAnswer === option.value ? 'border-primary bg-primary/5' : 'border-gray-200'} rounded-lg hover:border-primary/50 hover:bg-gray-50 cursor-pointer transition-all duration-200`}
                     onClick={() => handleAnswerChange(option.value)}
+                    whileHover={{ scale: 1.02, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}
+                    whileTap={{ scale: 0.98 }}
+                    animate={{ 
+                      y: currentAnswer === option.value ? [5, 0] : 0,
+                      backgroundColor: currentAnswer === option.value ? ["rgba(var(--primary), 0.2)", "rgba(var(--primary), 0.05)"] : undefined
+                    }}
+                    transition={{ duration: 0.3 }}
                   >
                     <RadioGroupItem 
                       value={option.value} 
@@ -235,9 +244,19 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
                       {option.text}
                     </Label>
                     {currentAnswer === option.value && (
-                      <CheckCircle2 className="h-5 w-5 text-primary ml-2" />
+                      <motion.div
+                        initial={{ scale: 0, rotate: -45 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ 
+                          type: "spring", 
+                          stiffness: 260, 
+                          damping: 20 
+                        }}
+                      >
+                        <CheckCircle2 className="h-5 w-5 text-primary ml-2" />
+                      </motion.div>
                     )}
-                  </div>
+                  </motion.div>
                 ))}
               </RadioGroup>
             </div>
