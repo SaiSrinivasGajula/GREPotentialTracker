@@ -102,7 +102,7 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
           
           <div className="bg-white rounded-2xl shadow-xl p-6 md:p-10 border border-gray-100">
             {/* Message banner at the top */}
-            <div className="bg-primary/10 p-5 rounded-xl mb-8 flex items-start gap-3 border border-primary/20">
+            <div className="bg-gray-50 p-5 rounded-xl mb-8 flex items-start gap-3 border border-gray-200">
               <CheckCircle2 className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" /> 
               <div>
                 <h3 className="text-lg font-semibold text-gray-800 mb-1">Assessment Completed Successfully!</h3>
