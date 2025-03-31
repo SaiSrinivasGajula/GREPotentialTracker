@@ -8,7 +8,7 @@ import {
   PhoneCall,
   MapPin
 } from "lucide-react";
-import logoPath from "@assets/ForeignJaooLogo_Final-05.jpg";
+import logoPath from "@assets/ForeignJaooLogo_Final-02.jpg";
 
 export default function Footer() {
   return (
@@ -20,9 +20,8 @@ export default function Footer() {
               <img 
                 src={logoPath} 
                 alt="Foreign Jaoo Logo" 
-                className="h-10 w-auto object-contain bg-white p-1 rounded mr-3" 
+                className="h-16 w-auto object-contain bg-white p-2 rounded" 
               />
-              <span className="text-xl font-bold text-white">Foreign Jaoo</span>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">
               Helping ambitious students achieve their study abroad dreams with personalized guidance and expert advice. Your journey to global education starts here.
