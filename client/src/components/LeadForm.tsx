@@ -118,16 +118,7 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
                     </p>
                   </div>
                 </div>
-                <p className="text-gray-600 text-sm mb-6">
-                  Complete the form to receive a detailed analysis of your performance and personalized recommendations 
-                  for improving your score. Our expert advisors will also contact you to discuss your study abroad options.
-                </p>
-                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
-                  <p className="text-sm text-yellow-800">
-                    <strong>Privacy Notice:</strong> Your information is secure and will only be used to provide you with 
-                    GRE preparation and study abroad guidance. See our privacy policy for details.
-                  </p>
-                </div>
+                <div className="h-4"></div>
               </div>
               
               <div className="md:w-1/2">
