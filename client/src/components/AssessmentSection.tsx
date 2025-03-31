@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { questions, calculateScore } from "@/lib/questions";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import AnimatedProgressTracker from "./AnimatedProgressTracker";
+import ConfettiCelebration from "./ConfettiCelebration";
 
 interface AssessmentSectionProps {
   onComplete: (answers: Record<string, string>, scores: { 
@@ -17,7 +19,45 @@ interface AssessmentSectionProps {
 export default function AssessmentSection({ onComplete }: AssessmentSectionProps) {
   const [currentQuestion, setCurrentQuestion] = useState(1);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [startTime] = useState<number>(Date.now());
+  const [progressSteps, setProgressSteps] = useState<Array<{
+    id: number;
+    status: "completed" | "current" | "upcoming" | "incorrect";
+    type: "quantitative" | "verbal";
+  }>>([]);
   const totalQuestions = questions.length;
+  
+  // Initialize progress steps
+  useEffect(() => {
+    const steps = questions.map((q, index) => ({
+      id: index + 1,
+      status: index + 1 === currentQuestion 
+        ? "current" as const 
+        : "upcoming" as const,
+      type: q.type
+    }));
+    setProgressSteps(steps);
+  }, []);
+  
+  // Update progress steps when current question changes
+  useEffect(() => {
+    if (progressSteps.length === 0) return;
+    
+    setProgressSteps(prev => 
+      prev.map(step => {
+        if (step.id < currentQuestion) {
+          const questionKey = `question-${step.id}`;
+          const isCorrect = userAnswers[questionKey] === questions[step.id - 1].correctAnswer;
+          return { ...step, status: isCorrect ? "completed" : "incorrect" };
+        } else if (step.id === currentQuestion) {
+          return { ...step, status: "current" };
+        } else {
+          return { ...step, status: "upcoming" };
+        }
+      })
+    );
+  }, [currentQuestion, userAnswers]);
   
   // Update progress
   const progressPercentage = (currentQuestion / totalQuestions) * 100;
@@ -41,9 +81,19 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
     if (currentQuestion < totalQuestions) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
+      // Show confetti celebration
+      setShowConfetti(true);
+      
+      // Calculate completion time in seconds
+      const completionTime = Math.floor((Date.now() - startTime) / 1000);
+      
       // Complete the assessment
       const scores = calculateScore(userAnswers);
-      onComplete(userAnswers, scores);
+      
+      // Send results after a short delay to allow confetti to show
+      setTimeout(() => {
+        onComplete(userAnswers, scores);
+      }, 1500);
     }
   };
   
@@ -53,8 +103,17 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
   
   return (
     <section className="py-16 bg-gradient-to-b from-gray-50 to-white min-h-[80vh] flex items-center">
+      {/* Confetti Celebration */}
+      <ConfettiCelebration active={showConfetti} duration={3000} />
+      
       <div className="container mx-auto px-4">
         <div className="max-w-3xl mx-auto">
+          {/* Animated Progress Tracker */}
+          <AnimatedProgressTracker 
+            steps={progressSteps} 
+            currentStep={currentQuestion} 
+          />
+          
           {/* Progress Bar and Question Type */}
           <div className="mb-8">
             <div className="flex justify-between items-center mb-3">

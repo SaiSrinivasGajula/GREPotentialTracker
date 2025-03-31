@@ -1,4 +1,4 @@
-import logoPath from "@assets/ForeignJaooLogo_Final-02.jpg";
+import logoPath from "@assets/Main Logo.jpg";
 
 export default function Header() {
   return (
