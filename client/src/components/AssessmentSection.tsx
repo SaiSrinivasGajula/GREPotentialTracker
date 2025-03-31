@@ -4,9 +4,10 @@ import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { questions, calculateScore } from "@/lib/questions";
-import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Timer } from "lucide-react";
 import AnimatedProgressTracker from "./AnimatedProgressTracker";
 import ConfettiCelebration from "./ConfettiCelebration";
+import QuizTimer from "./QuizTimer";
 
 interface AssessmentSectionProps {
   onComplete: (answers: Record<string, string>, scores: { 
@@ -21,6 +22,8 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [showConfetti, setShowConfetti] = useState(false);
   const [startTime] = useState<number>(Date.now());
+  const [timerPaused, setTimerPaused] = useState(false);
+  const [timePerQuestion] = useState(90); // 90 seconds per question
   const [progressSteps, setProgressSteps] = useState<Array<{
     id: number;
     status: "completed" | "current" | "upcoming" | "incorrect";
@@ -61,6 +64,48 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
   // Update progress
   const progressPercentage = (currentQuestion / totalQuestions) * 100;
   
+  // Handle timer completion
+  const handleTimeUp = () => {
+    // If no answer selected, pick the first option as default
+    if (!userAnswers[`question-${currentQuestion}`]) {
+      const defaultAnswer = questions[currentQuestion - 1].options[0].value;
+      setUserAnswers({
+        ...userAnswers,
+        [`question-${currentQuestion}`]: defaultAnswer
+      });
+    }
+    
+    // Pause the timer
+    setTimerPaused(true);
+    
+    // Move to next question after a brief pause
+    setTimeout(() => {
+      if (currentQuestion < totalQuestions) {
+        setCurrentQuestion(currentQuestion + 1);
+        setTimerPaused(false);
+      } else {
+        finishAssessment();
+      }
+    }, 500);
+  };
+  
+  // Finish assessment and show results
+  const finishAssessment = () => {
+    // Show confetti celebration
+    setShowConfetti(true);
+    
+    // Calculate completion time in seconds
+    const completionTime = Math.floor((Date.now() - startTime) / 1000);
+    
+    // Complete the assessment
+    const scores = calculateScore(userAnswers);
+    
+    // Send results after a short delay to allow confetti to show
+    setTimeout(() => {
+      onComplete(userAnswers, scores);
+    }, 1500);
+  };
+  
   // Handle answer selection with auto-submit
   const handleAnswerChange = (value: string) => {
     // Update answers
@@ -69,24 +114,16 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
       [`question-${currentQuestion}`]: value
     });
     
+    // Pause the timer
+    setTimerPaused(true);
+    
     // Auto proceed to next question after a short delay
     setTimeout(() => {
       if (currentQuestion < totalQuestions) {
         setCurrentQuestion(currentQuestion + 1);
+        setTimerPaused(false);
       } else {
-        // Show confetti celebration
-        setShowConfetti(true);
-        
-        // Calculate completion time in seconds
-        const completionTime = Math.floor((Date.now() - startTime) / 1000);
-        
-        // Complete the assessment
-        const scores = calculateScore(userAnswers);
-        
-        // Send results after a short delay to allow confetti to show
-        setTimeout(() => {
-          onComplete(userAnswers, scores);
-        }, 1500);
+        finishAssessment();
       }
     }, 800); // Delay to show the selected answer before proceeding
   };
@@ -102,19 +139,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
     if (currentQuestion < totalQuestions) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
-      // Show confetti celebration
-      setShowConfetti(true);
-      
-      // Calculate completion time in seconds
-      const completionTime = Math.floor((Date.now() - startTime) / 1000);
-      
-      // Complete the assessment
-      const scores = calculateScore(userAnswers);
-      
-      // Send results after a short delay to allow confetti to show
-      setTimeout(() => {
-        onComplete(userAnswers, scores);
-      }, 1500);
+      finishAssessment();
     }
   };
   
@@ -133,6 +158,15 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
           <AnimatedProgressTracker 
             steps={progressSteps} 
             currentStep={currentQuestion} 
+          />
+          
+          {/* Quiz Timer with motivational animations */}
+          <QuizTimer
+            initialTime={timePerQuestion}
+            questionNumber={currentQuestion}
+            totalQuestions={totalQuestions}
+            onTimeUp={handleTimeUp}
+            paused={timerPaused}
           />
           
           {/* Progress Bar and Question Type */}
