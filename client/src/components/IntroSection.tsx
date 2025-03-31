@@ -33,7 +33,7 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
                         Predict Your GRE Score in 5 Minutes
                       </h1>
                       <p className="font-body-md text-gray-600 mb-5 md:text-right">
-                        Take our quick assessment to see <br className="hidden md:block" />your potential GRE score out of 340
+                        Take our quick assessment to see your <br className="hidden md:block" />potential GRE score out of 340
                       </p>
                       
                       <div className="mb-2 md:text-right">
