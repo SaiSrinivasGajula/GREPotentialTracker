@@ -28,15 +28,15 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
                   </motion.div>
                   
                   <div className="md:flex md:items-start md:justify-center relative">
-                    <div className="md:text-right md:pr-0 md:mr-2 md:max-w-xs">
+                    <div className="md:text-right md:pr-0 md:mr-4 md:max-w-xs">
                       <h1 className="font-heading-lg mb-3 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-700">
                         Predict Your GRE Score in 5 Minutes
                       </h1>
-                      <p className="font-body-md text-gray-600 mb-5">
+                      <p className="font-body-md text-gray-600 mb-5 md:text-right">
                         Take our quick assessment to see your potential GRE score out of 340
                       </p>
                       
-                      <div className="mb-2">
+                      <div className="mb-2 md:text-right">
                         <Button 
                           onClick={onStartAssessment}
                           className="bg-primary hover:bg-primary/90 text-white font-medium py-3 px-8 rounded-lg text-base shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
@@ -61,7 +61,7 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
                       <img 
                         src={fjMascotPath} 
                         alt="Foreign Jaoo Mascot" 
-                        className="h-48 w-auto object-contain z-10 relative" 
+                        className="h-44 w-auto object-contain z-10 relative mt-1" 
                       />
                       <div className="absolute -bottom-3 -left-3 -right-3 h-6 bg-black/5 rounded-full blur-md transform rotate-3"></div>
                     </motion.div>
