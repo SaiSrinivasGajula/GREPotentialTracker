@@ -9,7 +9,7 @@ export default function Header() {
             <img 
               src={logoPath} 
               alt="Foreign Jaoo Logo" 
-              className="h-20 w-auto object-contain cursor-pointer" 
+              className="h-20 w-auto object-contain cursor-pointer font-styrene" 
               onClick={() => window.location.href = '/'}
             />
           </div>

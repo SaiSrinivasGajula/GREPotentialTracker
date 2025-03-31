@@ -90,10 +90,10 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
       <div className="container mx-auto px-4">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800 tracking-tight">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800 tracking-tight font-styrene">
               <span className="text-primary">Congratulations!</span> Your Score Is Ready
             </h2>
-            <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed font-styrene">
               Complete your profile to receive your detailed GRE score report by email
             </p>
           </div>
@@ -305,8 +305,8 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
               {/* Right side - Info card */}
               <div className="order-1 lg:order-2 bg-gray-50 p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col justify-center">
                 <div className="mb-8">
-                  <h3 className="text-2xl font-semibold mb-4 text-gray-800">Ready to Unlock Your GRE Score</h3>
-                  <p className="text-gray-600 mb-6">
+                  <h3 className="text-2xl font-semibold mb-4 text-gray-800 font-styrene">Ready to Unlock Your GRE Score</h3>
+                  <p className="text-gray-600 mb-6 font-styrene">
                     You've completed our assessment, and we're excited to provide you with:
                   </p>
                   <ul className="space-y-4">
