@@ -50,18 +50,28 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
       quantScore: scores.quantitative,
       verbalScore: scores.verbal,
       totalScore: scores.total,
-      consent: false,
+      consent: false, // Will be validated through the form
     },
   });
   
   async function onSubmit(data: LeadFormData) {
     setIsSubmitting(true);
     try {
-      await apiRequest("POST", "/api/leads", data);
-      toast({
-        title: "Form submitted successfully",
-        description: "We've sent your GRE score to your email",
-      });
+      const response = await apiRequest("POST", "/api/leads", data);
+      
+      // Check if response has the emailSent property
+      if (response && typeof response === 'object' && 'emailSent' in response && response.emailSent) {
+        toast({
+          title: "Form submitted successfully",
+          description: "We've sent your GRE score to your email",
+        });
+      } else {
+        toast({
+          title: "Form submitted successfully",
+          description: "Your information has been saved. Our team will contact you soon with your results.",
+        });
+      }
+      
       onSubmitSuccess();
     } catch (error) {
       toast({

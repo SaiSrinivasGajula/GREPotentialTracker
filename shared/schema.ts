@@ -46,8 +46,8 @@ export const leadFormSchema = z.object({
   education: z.string().optional(),
   targetCountries: z.array(z.string()).optional(),
   answers: z.record(z.string(), z.string()).optional(),
-  consent: z.literal(true, {
-    errorMap: () => ({ message: "You must accept the terms" }),
+  consent: z.boolean().refine((val) => val === true, {
+    message: "You must accept the terms",
   }),
   quantScore: z.number().optional(),
   verbalScore: z.number().optional(),

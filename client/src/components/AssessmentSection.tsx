@@ -78,7 +78,11 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
               className="space-y-3"
             >
               {question.options.map((option, idx) => (
-                <div key={idx} className="flex items-start p-4 border border-gray-200 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors">
+                <div 
+                  key={idx} 
+                  className="flex items-start p-4 border border-gray-200 rounded-lg hover:bg-blue-50 cursor-pointer transition-colors"
+                  onClick={() => handleAnswerChange(option.value)}
+                >
                   <RadioGroupItem 
                     value={option.value} 
                     id={`option-${idx}`} 

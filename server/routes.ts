@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { leadFormSchema } from "@shared/schema";
 import { ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
+import { emailService } from "./email";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Submit GRE assessment lead
@@ -35,9 +36,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Create new lead
       const newLead = await storage.createLead(leadData);
+      
+      // Send score email
+      const emailSent = await emailService.sendScoreEmail(newLead);
+      
       return res.status(201).json({
         message: "Lead successfully created",
-        lead: newLead
+        lead: newLead,
+        emailSent: emailSent
       });
     } catch (error) {
       if (error instanceof ZodError) {
