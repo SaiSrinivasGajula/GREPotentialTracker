@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Lead } from "@shared/schema";
 import {
   Card,
@@ -8,6 +8,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import {
   Table,
@@ -18,6 +19,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 import { 
   BarChart, 
   Bar, 
@@ -31,11 +34,13 @@ import {
   Pie,
   Cell
 } from "recharts";
+import { FileCog, FileSpreadsheet, RefreshCw, CheckCircle2 } from "lucide-react";
 
 export default function AdminDashboard() {
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
+  const { toast } = useToast();
   
   const { data: leads = [], isLoading } = useQuery({
     queryKey: ['/api/leads'],
@@ -45,6 +50,29 @@ export default function AdminDashboard() {
     staleTime: 5000,
     gcTime: 60000, // 1 minute
     retry: 3,
+  });
+  
+  // Mutation for exporting all leads to Google Sheets
+  const exportAllMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest('POST', '/api/leads/export');
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Export Successful",
+        description: `${data.count} leads exported to Google Sheets`,
+        duration: 5000,
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Export Failed",
+        description: "Could not export leads to Google Sheets. Please try again.",
+        variant: "destructive",
+        duration: 5000,
+      });
+      console.error("Export error:", error);
+    },
   });
   
   const handlePasswordSubmit = (e: React.FormEvent) => {
@@ -193,6 +221,26 @@ export default function AdminDashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
+              <div className="flex justify-end mb-4">
+                <Button
+                  onClick={() => exportAllMutation.mutate()}
+                  disabled={exportAllMutation.isPending || leads.length === 0}
+                  className="flex items-center gap-2"
+                  variant="outline"
+                >
+                  {exportAllMutation.isPending ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 animate-spin" />
+                      Exporting...
+                    </>
+                  ) : (
+                    <>
+                      <FileSpreadsheet className="h-4 w-4" />
+                      Export to Google Sheets
+                    </>
+                  )}
+                </Button>
+              </div>
               <div className="rounded-md border">
                 <Table>
                   <TableHeader>
@@ -236,6 +284,70 @@ export default function AdminDashboard() {
         </TabsContent>
         
         <TabsContent value="analytics" className="space-y-6">
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileSpreadsheet className="h-5 w-5" />
+                Google Sheets Integration
+              </CardTitle>
+              <CardDescription>
+                Export and manage your leads data in Google Sheets
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+                <div>
+                  <p className="mb-2 text-sm text-gray-600">
+                    Automatically export leads to Google Sheets when they're submitted
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    Use the button to manually export all {leads.length} leads
+                  </p>
+                </div>
+                <Button
+                  onClick={() => exportAllMutation.mutate()}
+                  disabled={exportAllMutation.isPending || leads.length === 0}
+                  className="flex items-center gap-2"
+                >
+                  {exportAllMutation.isPending ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 animate-spin" />
+                      Exporting...
+                    </>
+                  ) : (
+                    <>
+                      <FileSpreadsheet className="h-4 w-4" />
+                      Export All Leads
+                    </>
+                  )}
+                </Button>
+              </div>
+            </CardContent>
+            <CardFooter className="bg-gray-50 text-sm text-gray-500 py-3 px-6 flex justify-between items-center">
+              <span>
+                Last export status: {exportAllMutation.isSuccess ? (
+                  <span className="text-green-600 font-medium inline-flex items-center gap-1">
+                    <CheckCircle2 className="h-4 w-4" /> Success
+                  </span>
+                ) : exportAllMutation.isError ? (
+                  <span className="text-red-600 font-medium">Failed</span>
+                ) : (
+                  <span className="text-gray-400">Not exported yet</span>
+                )}
+              </span>
+              {import.meta.env.VITE_GOOGLE_SHEET_ID && (
+                <a 
+                  href={`https://docs.google.com/spreadsheets/d/${import.meta.env.VITE_GOOGLE_SHEET_ID}`} 
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline inline-flex items-center gap-1"
+                >
+                  View in Google Sheets
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                </a>
+              )}
+            </CardFooter>
+          </Card>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
