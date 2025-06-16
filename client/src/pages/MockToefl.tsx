@@ -429,7 +429,7 @@ export default function MockToefl() {
               </div>
               <div>
                 <h2 className="font-display font-semibold">{currentSectionData?.name}</h2>
-                <p className="text-sm text-gray-300">Question {currentQuestion + 1} of 4</p>
+                <p className="text-sm text-gray-300">Question {currentQuestion + 1} of 5</p>
               </div>
             </div>
             
@@ -452,7 +452,7 @@ export default function MockToefl() {
           
           <div className="mt-4">
             <Progress 
-              value={(currentQuestion + 1) / 4 * 100} 
+              value={(currentQuestion + 1) / 5 * 100} 
               className="h-2 bg-gray-700"
             />
           </div>
@@ -567,7 +567,7 @@ export default function MockToefl() {
                 
                 <Button
                   onClick={() => {
-                    if (currentQuestion < 3) {
+                    if (currentQuestion < 4) {
                       setCurrentQuestion(currentQuestion + 1);
                     } else {
                       setCurrentStep("results");
@@ -575,7 +575,7 @@ export default function MockToefl() {
                   }}
                   className="bg-blue-600 hover:bg-blue-700 text-white"
                 >
-                  {currentQuestion < 3 ? 'Next Question' : 'Finish Section'}
+                  {currentQuestion < 4 ? 'Next Question' : 'Finish Section'}
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </div>
