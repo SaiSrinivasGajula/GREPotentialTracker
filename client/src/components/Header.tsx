@@ -3,16 +3,10 @@ import { Link, useLocation } from "wouter";
 import { Menu, X, ChevronDown, BookOpen, Sparkles, Video, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Separator } from "@/components/ui/separator";
 import logoPath from "@assets/Main Logo.jpg";
 
-const assessmentTools = [
-  {
-    name: "GRE Readiness Test",
-    href: "/gre-readiness",
-    icon: BookOpen,
-    description: "Test your GRE preparedness"
-  },
+const sideMenuTools = [
   {
     name: "Mock TOEFL iBT",
     href: "/mock-toefl", 
@@ -36,59 +30,70 @@ const assessmentTools = [
 export default function Header() {
   const [location] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
-  const [showDropdown, setShowDropdown] = useState(false);
 
   const isActivePath = (path: string) => location === path;
 
   return (
-    <header className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-50 border-b border-gray-100">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
+    <header className="bg-white shadow-sm sticky top-0 z-10">
+      <div className="container mx-auto px-4 py-1 flex justify-between items-center">
+        <div className="flex-1"></div> {/* Spacer */}
+        <div className="flex items-center justify-center">
           <Link href="/">
             <img 
               src={logoPath} 
               alt="Foreign Jaoo Logo" 
-              className="h-12 w-auto object-contain cursor-pointer hover:opacity-80 transition-opacity" 
+              className="h-14 w-auto object-contain cursor-pointer" 
             />
           </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-8">
-            <Link href="/">
-              <Button 
-                variant="ghost" 
-                className={`font-medium ${isActivePath('/') ? 'text-blue-600 bg-blue-50' : 'text-gray-700 hover:text-blue-600'}`}
-              >
-                Home
+        </div>
+        
+        {/* Side Menu Trigger */}
+        <div className="flex-1 flex justify-end">
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">
+                <Menu className="w-6 h-6" />
               </Button>
-            </Link>
+            </SheetTrigger>
+            
+            <SheetContent side="right" className="w-80 bg-white">
+              <div className="flex flex-col h-full">
+                <div className="flex items-center gap-3 mb-8">
+                  <img 
+                    src={logoPath} 
+                    alt="Foreign Jaoo Logo" 
+                    className="h-10 w-auto object-contain" 
+                  />
+                  <div>
+                    <h2 className="font-display text-lg font-semibold text-gray-900">Assessment Tools</h2>
+                    <p className="text-sm text-gray-500">Study abroad preparation</p>
+                  </div>
+                </div>
 
-            {/* Assessment Tools Dropdown */}
-            <div className="relative">
-              <Button
-                variant="ghost"
-                className="font-medium text-gray-700 hover:text-blue-600 flex items-center gap-1"
-                onMouseEnter={() => setShowDropdown(true)}
-                onMouseLeave={() => setShowDropdown(false)}
-              >
-                Assessment Tools
-                <ChevronDown className="w-4 h-4" />
-              </Button>
+                <div className="space-y-2 flex-1">
+                  <Link href="/" onClick={() => setIsOpen(false)}>
+                    <div className={`p-4 rounded-lg transition-colors flex items-center gap-3 ${
+                      isActivePath('/') ? 'bg-blue-50 border border-blue-200' : 'hover:bg-gray-50'
+                    }`}>
+                      <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
+                        <BookOpen className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <div className="font-medium text-gray-900">GRE Readiness Test</div>
+                        <div className="text-sm text-gray-500">5-minute assessment</div>
+                      </div>
+                    </div>
+                  </Link>
 
-              {showDropdown && (
-                <div 
-                  className="absolute top-full left-0 mt-1 w-80 bg-white rounded-xl shadow-lg border border-gray-200 py-2"
-                  onMouseEnter={() => setShowDropdown(true)}
-                  onMouseLeave={() => setShowDropdown(false)}
-                >
-                  {assessmentTools.map((tool) => (
-                    <Link key={tool.href} href={tool.href}>
-                      <div className={`px-4 py-3 hover:bg-gray-50 transition-colors flex items-center gap-3 ${
-                        isActivePath(tool.href) ? 'bg-blue-50 border-r-2 border-blue-500' : ''
+                  <Separator className="my-4" />
+
+                  {sideMenuTools.map((tool) => (
+                    <Link key={tool.href} href={tool.href} onClick={() => setIsOpen(false)}>
+                      <div className={`p-4 rounded-lg transition-colors flex items-center gap-3 ${
+                        isActivePath(tool.href) ? 'bg-blue-50 border border-blue-200' : 'hover:bg-gray-50'
                       }`}>
-                        <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
-                          <tool.icon className="w-4 h-4 text-white" />
+                        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
+                          <tool.icon className="w-5 h-5 text-white" />
                         </div>
                         <div>
                           <div className="font-medium text-gray-900">{tool.name}</div>
@@ -98,101 +103,28 @@ export default function Header() {
                     </Link>
                   ))}
                 </div>
-              )}
-            </div>
 
-            <Button 
-              variant="ghost" 
-              className="font-medium text-gray-700 hover:text-blue-600"
-            >
-              About
-            </Button>
-
-            <Button 
-              variant="ghost" 
-              className="font-medium text-gray-700 hover:text-blue-600"
-            >
-              Contact
-            </Button>
-          </nav>
-
-          {/* CTA Button */}
-          <div className="hidden lg:block">
-            <Button 
-              asChild
-              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold px-6 py-2 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
-            >
-              <Link href="/mock-toefl">
-                Start Assessment
-              </Link>
-            </Button>
-          </div>
-
-          {/* Mobile Menu */}
-          <Sheet open={isOpen} onOpenChange={setIsOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="sm" className="lg:hidden">
-                <Menu className="w-6 h-6" />
-              </Button>
-            </SheetTrigger>
-            
-            <SheetContent side="right" className="w-80">
-              <div className="flex flex-col space-y-4 mt-8">
-                <Link href="/" onClick={() => setIsOpen(false)}>
+                <div className="pt-6 border-t border-gray-200 space-y-3">
+                  <Link href="/admin" onClick={() => setIsOpen(false)}>
+                    <Button variant="outline" className="w-full justify-start">
+                      Admin Dashboard
+                    </Button>
+                  </Link>
+                  
                   <Button 
                     variant="ghost" 
-                    className={`w-full justify-start font-medium ${
-                      isActivePath('/') ? 'text-blue-600 bg-blue-50' : 'text-gray-700'
-                    }`}
+                    className="w-full justify-start text-gray-600"
+                    onClick={() => setIsOpen(false)}
                   >
-                    Home
+                    About Foreign Jaoo
                   </Button>
-                </Link>
-
-                <Collapsible>
-                  <CollapsibleTrigger asChild>
-                    <Button variant="ghost" className="w-full justify-between font-medium text-gray-700">
-                      Assessment Tools
-                      <ChevronDown className="w-4 h-4" />
-                    </Button>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent className="space-y-2 mt-2">
-                    {assessmentTools.map((tool) => (
-                      <Link key={tool.href} href={tool.href} onClick={() => setIsOpen(false)}>
-                        <div className={`pl-4 py-2 hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-3 ${
-                          isActivePath(tool.href) ? 'bg-blue-50 text-blue-600' : 'text-gray-600'
-                        }`}>
-                          <tool.icon className="w-4 h-4" />
-                          <div>
-                            <div className="font-medium">{tool.name}</div>
-                            <div className="text-xs text-gray-500">{tool.description}</div>
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </CollapsibleContent>
-                </Collapsible>
-
-                <Link href="/about" onClick={() => setIsOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start font-medium text-gray-700">
-                    About
-                  </Button>
-                </Link>
-
-                <Link href="/contact" onClick={() => setIsOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start font-medium text-gray-700">
-                    Contact
-                  </Button>
-                </Link>
-
-                <div className="pt-4 border-t border-gray-200">
+                  
                   <Button 
-                    asChild
-                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold rounded-lg"
+                    variant="ghost" 
+                    className="w-full justify-start text-gray-600"
+                    onClick={() => setIsOpen(false)}
                   >
-                    <Link href="/mock-toefl" onClick={() => setIsOpen(false)}>
-                      Start Assessment
-                    </Link>
+                    Contact Support
                   </Button>
                 </div>
               </div>
