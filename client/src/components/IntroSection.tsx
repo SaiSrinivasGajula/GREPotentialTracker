@@ -29,10 +29,10 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
                   
                   <div className="md:flex md:items-start md:justify-center relative">
                     <div className="md:text-right md:pr-0 md:mr-4 md:max-w-xs">
-                      <h1 className="font-heading-lg mb-3 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-700">
+                      <h1 className="font-display text-3xl md:text-4xl font-bold mb-3 bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-700">
                         Predict Your GRE Score in 5 Minutes
                       </h1>
-                      <p className="font-body-md text-gray-600 mb-5 md:text-right">
+                      <p className="text-lg text-gray-600 mb-5 md:text-right">
                         Take our quick assessment to see your <br className="hidden md:block" />potential GRE score out of 340
                       </p>
                       
@@ -77,7 +77,7 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
               <div className="bg-primary/10 p-2 rounded-full mb-2">
                 <BrainCircuit className="h-5 w-5 text-primary" />
               </div>
-              <h3 className="font-semibold text-gray-800 mb-1 text-sm">Personalized Analysis</h3>
+              <h3 className="font-display font-semibold text-gray-800 mb-1 text-sm">Personalized Analysis</h3>
               <p className="text-gray-600 text-xs">Get insights into your verbal and quantitative reasoning skills</p>
             </div>
             
@@ -85,7 +85,7 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
               <div className="bg-primary/10 p-2 rounded-full mb-2">
                 <Clock className="h-5 w-5 text-primary" />
               </div>
-              <h3 className="font-semibold text-gray-800 mb-1 text-sm">Quick Assessment</h3>
+              <h3 className="font-display font-semibold text-gray-800 mb-1 text-sm">Quick Assessment</h3>
               <p className="text-gray-600 text-xs">Complete the quiz in just 5 minutes and get your score instantly</p>
             </div>
             
@@ -93,7 +93,7 @@ export default function IntroSection({ onStartAssessment }: IntroSectionProps) {
               <div className="bg-primary/10 p-2 rounded-full mb-2">
                 <GraduationCap className="h-5 w-5 text-primary" />
               </div>
-              <h3 className="font-semibold text-gray-800 mb-1 text-sm">Study Recommendations</h3>
+              <h3 className="font-display font-semibold text-gray-800 mb-1 text-sm">Study Recommendations</h3>
               <p className="text-gray-600 text-xs">Receive customized study tips based on your performance</p>
             </div>
           </div>

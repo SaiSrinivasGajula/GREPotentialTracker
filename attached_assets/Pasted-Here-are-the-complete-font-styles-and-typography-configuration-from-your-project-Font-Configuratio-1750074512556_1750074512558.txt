@@ -1,0 +1,90 @@
+Here are the complete font styles and typography configuration from your project:
+
+Font Configuration
+1. Font Families
+/* Main body font */
+body {
+  font-family: 'Mulish', sans-serif;
+  font-weight: 300;
+}
+/* Display/heading font */
+.font-display {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+}
+/* Body text font (utility class) */
+.font-body {
+  font-family: 'Mulish', sans-serif;
+  font-weight: 300;
+}
+2. Typography Classes Used in Components
+/* Heading styles */
+h1, h2, h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+}
+/* Common typography patterns */
+.text-5xl.font-display.font-bold    /* Large hero headings */
+.text-3xl.font-display.font-bold    /* Section headings */
+.text-xl.font-display.font-bold     /* Subsection headings */
+.text-lg.text-gray-600              /* Body text */
+.text-sm.text-gray-500              /* Caption text */
+3. Complete CSS Setup
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Mulish', sans-serif;
+    font-weight: 300;
+  }
+}
+/* Custom font classes */
+.font-display {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+}
+.font-body {
+  font-family: 'Mulish', sans-serif;
+  font-weight: 300;
+}
+html {
+  scroll-behavior: smooth;
+}
+4. HTML Head Setup (for font loading)
+<!-- Add these to your HTML head -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Mulish:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+5. Tailwind Config (if using Tailwind)
+// tailwind.config.js
+module.exports = {
+  theme: {
+    extend: {
+      fontFamily: {
+        'display': ['Cormorant Garamond', 'serif'],
+        'body': ['Mulish', 'sans-serif'],
+        'sans': ['Mulish', 'sans-serif'],
+      }
+    }
+  }
+}
+6. Usage Examples
+<!-- Hero heading -->
+<h1 class="font-display text-5xl md:text-6xl font-bold">Your Title</h1>
+<!-- Section heading -->
+<h2 class="font-display text-3xl md:text-4xl font-bold mb-4">Section Title</h2>
+<!-- Body text -->
+<p class="text-lg text-gray-600 leading-relaxed">Your content here</p>
+<!-- Small text -->
+<span class="text-sm text-gray-500">Caption or metadata</span>
+The key design principle is:
+
+Cormorant Garamond: Elegant serif for headings and display text
+Mulish: Clean sans-serif for body text and UI elements
+Font weight 300: Light weight as default for a modern, clean look
+Responsive sizing: Using Tailwind's responsive text classes (text-lg md:text-xl)

@@ -43,7 +43,7 @@ export default function Footer() {
           
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6 md:w-2/3">
             <div>
-              <h3 className="text-base font-semibold mb-3 text-white">Company</h3>
+              <h3 className="font-display text-base font-semibold mb-3 text-white">Company</h3>
               <ul className="space-y-2">
                 <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> About Us</a></li>
                 <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> Services</a></li>
@@ -53,7 +53,7 @@ export default function Footer() {
             </div>
             
             <div>
-              <h3 className="text-base font-semibold mb-3 text-white">Support</h3>
+              <h3 className="font-display text-base font-semibold mb-3 text-white">Support</h3>
               <ul className="space-y-2">
                 <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> FAQ</a></li>
                 <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> Resources</a></li>
@@ -63,7 +63,7 @@ export default function Footer() {
             </div>
             
             <div>
-              <h3 className="text-base font-semibold mb-3 text-white">Contact</h3>
+              <h3 className="font-display text-base font-semibold mb-3 text-white">Contact</h3>
               <ul className="space-y-2">
                 <li className="flex items-center text-gray-300">
                   <Mail className="w-3 h-3 mr-1 text-primary" />

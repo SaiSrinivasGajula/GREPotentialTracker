@@ -6,9 +6,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        styrene: ["PlayfairDisplay", "serif"],
-        heading: ["PlayfairDisplay", "serif"],
-        body: ["EBGaramond", "serif"],
+        'display': ['Cormorant Garamond', 'serif'],
+        'body': ['Mulish', 'sans-serif'],
+        'sans': ['Mulish', 'sans-serif'],
+        'serif': ['Cormorant Garamond', 'serif'],
       },
       borderRadius: {
         lg: "var(--radius)",

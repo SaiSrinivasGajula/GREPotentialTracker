@@ -162,7 +162,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.4 }}
-                className="text-2xl font-bold text-center text-gray-800 mb-4 font-styrene"
+                className="font-display text-2xl font-bold text-center text-gray-800 mb-4"
               >
                 Excellent Work!
               </motion.h3>
@@ -171,7 +171,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.6 }}
-                className="text-lg text-center text-gray-600 font-styrene"
+                className="text-lg text-center text-gray-600"
               >
                 Your GRE assessment is complete. We're calculating your personalized score now...
               </motion.p>
@@ -213,7 +213,7 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
           {/* Question Container */}
           <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-8">
             <div className="bg-primary/5 px-8 py-4 border-b border-gray-100">
-              <h3 className="text-xl font-semibold text-gray-800">{question.title}</h3>
+              <h3 className="font-display text-xl font-semibold text-gray-800">{question.title}</h3>
             </div>
             
             <div className="p-8">
