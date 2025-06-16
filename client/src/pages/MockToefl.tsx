@@ -32,23 +32,23 @@ const toeflSections: TOEFLSection[] = [
   {
     id: "reading",
     name: "Reading",
-    duration: 54,
+    duration: 35,
     icon: BookOpen,
-    description: "3-4 passages, 10 questions each",
+    description: "2 passages, 10 questions each",
     color: "from-blue-500 to-blue-600"
   },
   {
     id: "listening", 
     name: "Listening",
-    duration: 41,
+    duration: 36,
     icon: Volume2,
-    description: "3-4 lectures, 2-3 conversations",
+    description: "2-3 lectures, 2-3 conversations",
     color: "from-green-500 to-green-600"
   },
   {
     id: "speaking",
     name: "Speaking", 
-    duration: 17,
+    duration: 16,
     icon: Mic,
     description: "4 tasks with preparation time",
     color: "from-orange-500 to-orange-600"
@@ -56,45 +56,112 @@ const toeflSections: TOEFLSection[] = [
   {
     id: "writing",
     name: "Writing",
-    duration: 50,
+    duration: 29,
     icon: BookOpen,
-    description: "2 essays: integrated and independent",
+    description: "1 integrated essay based on reading and listening",
     color: "from-purple-500 to-purple-600"
   }
 ];
 
 const sampleQuestions: Question[] = [
+  // Reading Passage 1
   {
     id: 1,
     section: "reading",
     type: "reading",
-    content: "The concept of emotional intelligence has gained significant attention in recent decades. Unlike traditional measures of intelligence that focus on cognitive abilities, emotional intelligence encompasses the ability to recognize, understand, and manage emotions in oneself and others...\n\nWhich of the following best describes the main focus of the passage?",
+    content: `The Migration Patterns of Arctic Terns
+
+Arctic terns are remarkable seabirds that undertake one of the longest migrations in the animal kingdom. These birds travel approximately 44,000 miles annually, flying from their Arctic breeding grounds to Antarctic waters and back again. This extraordinary journey allows them to experience two summers each year, maximizing their exposure to daylight and abundant food sources.
+
+The migration strategy of Arctic terns is particularly fascinating because it follows a complex route that takes advantage of prevailing wind patterns and ocean currents. Rather than flying in a straight line, these birds follow an S-shaped path across the Atlantic Ocean. During the northward journey in spring, they travel along the western coasts of Europe and Africa, while their southward migration in autumn follows the eastern coasts of North and South America.
+
+Scientists have discovered that Arctic terns possess an exceptional navigation system that combines multiple environmental cues. They use the Earth's magnetic field, the position of the sun, and even polarized light patterns in the sky to maintain their course across vast oceanic distances. This sophisticated navigation system allows them to return to the exact same breeding sites year after year, often within a few meters of their previous nesting location.
+
+According to paragraph 2, Arctic terns follow an S-shaped migration route primarily because:`,
     options: [
-      "The limitations of traditional intelligence testing",
-      "The growing importance of emotional intelligence",
-      "Methods for improving emotional awareness",
-      "The relationship between emotions and cognitive ability"
+      "It allows them to avoid predators during their journey",
+      "It takes advantage of favorable wind patterns and ocean currents", 
+      "It provides access to more abundant food sources along the way",
+      "It reduces the total distance they need to travel each year"
     ]
   },
+  // Reading Passage 2
   {
     id: 2,
-    section: "listening",
-    type: "listening", 
-    content: "Listen to a conversation between a student and a professor about a research project.",
-    audio: "/audio/sample-conversation.mp3"
+    section: "reading", 
+    type: "reading",
+    content: `Urban Heat Islands and Climate Change
+
+Urban heat islands (UHIs) are metropolitan areas that experience significantly warmer temperatures than their surrounding rural regions. This phenomenon occurs primarily due to human activities and the physical characteristics of urban environments. Dark-colored surfaces such as asphalt roads and concrete buildings absorb and retain more solar radiation than natural vegetation, leading to increased temperatures in city centers.
+
+The formation of urban heat islands is exacerbated by several factors. First, the reduction of vegetation in urban areas eliminates the natural cooling effect of evapotranspiration, the process by which plants release water vapor into the atmosphere. Second, the geometric structure of cities, with tall buildings and narrow streets, creates canyon-like environments that trap heat and reduce air circulation. Third, anthropogenic heat sources, including vehicles, air conditioning systems, and industrial processes, contribute additional thermal energy to urban environments.
+
+The consequences of urban heat islands extend beyond mere discomfort. Elevated temperatures increase energy consumption for cooling, leading to higher electricity demand and greater greenhouse gas emissions. UHIs also pose significant health risks, particularly for vulnerable populations such as the elderly and those with pre-existing medical conditions. During extreme heat events, urban heat islands can contribute to heat-related illnesses and mortality.
+
+Which of the following best describes the relationship between urban heat islands and energy consumption mentioned in paragraph 3?`,
+    options: [
+      "UHIs reduce energy consumption by eliminating the need for heating",
+      "UHIs increase energy demand for cooling, leading to higher emissions",
+      "UHIs have no significant impact on overall urban energy usage", 
+      "UHIs decrease electricity demand through improved building efficiency"
+    ]
   },
+  // Listening
   {
     id: 3,
-    section: "speaking",
-    type: "speaking",
-    content: "Describe a place that is special to you. Explain why this place is meaningful and how it has influenced your life.",
-    timeLimit: 45
+    section: "listening",
+    type: "listening",
+    content: `Listen to a conversation between a student and an academic advisor.
+
+[Audio content would be provided in actual test]
+
+Student: I'm having trouble deciding on my major. I really enjoy both psychology and biology, and I can't figure out which one would be better for my career goals.
+
+Advisor: That's a common dilemma. Can you tell me more about what specifically interests you in each field and what you see yourself doing after graduation?
+
+Student: Well, I'm fascinated by how the brain works and human behavior, which draws me to psychology. But I also love laboratory work and scientific research, which is more on the biology side.
+
+Advisor: Have you considered that there might be ways to combine both interests? There are interdisciplinary fields like neuropsychology or behavioral neuroscience that bridge psychology and biology.
+
+What is the student's main concern?`,
+    options: [
+      "Difficulty with coursework in both subjects",
+      "Uncertainty about choosing between psychology and biology",
+      "Lack of laboratory experience in psychology", 
+      "Concerns about job prospects in scientific fields"
+    ]
   },
+  // Speaking Task
   {
     id: 4,
+    section: "speaking",
+    type: "speaking",
+    content: `Task 1: Independent Speaking
+
+Some people prefer to live in small towns, while others prefer to live in big cities. Which do you prefer and why? Use specific reasons and examples to support your choice.
+
+Preparation time: 15 seconds
+Speaking time: 45 seconds`,
+    timeLimit: 45
+  },
+  // Writing Task (Integrated)
+  {
+    id: 5,
     section: "writing",
-    type: "writing",
-    content: "Do you agree or disagree with the following statement: 'Technology has made communication between people less personal.' Use specific reasons and examples to support your position."
+    type: "writing", 
+    content: `Integrated Writing Task
+
+You have 20 minutes to plan and write your response. Your response will be judged on the basis of the quality of your writing and on how well your response presents the points in the lecture and their relationship to the reading passage.
+
+Reading Passage:
+The use of genetically modified (GM) crops has become increasingly widespread in modern agriculture. Proponents argue that GM crops offer several significant advantages over traditional farming methods. First, genetic modification can enhance crop resistance to pests and diseases, reducing the need for harmful pesticides and herbicides. Second, GM crops can be engineered to survive in harsh environmental conditions, such as drought or extreme temperatures, making agriculture possible in previously unsuitable regions. Finally, genetic modification can improve the nutritional content of crops, addressing malnutrition in developing countries.
+
+[In the actual test, you would then listen to a lecture that contradicts the reading passage]
+
+Lecture Summary (for this demo):
+The professor discusses concerns about GM crops, including potential environmental risks, economic impacts on small farmers, and questions about long-term safety for human consumption.
+
+Summarize the points made in the lecture, explaining how they cast doubt on the points made in the reading passage.`
   }
 ];
 
@@ -122,7 +189,7 @@ export default function MockToefl() {
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isTestActive, timeRemaining]);
+  }, [isTestActive]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -456,7 +523,7 @@ export default function MockToefl() {
                         <p className="text-sm text-gray-500 mt-2">
                           Word count: {(() => {
                             const text = answers[currentQuestionData.id] || '';
-                            return text.split(' ').filter(word => word.trim().length > 0).length;
+                            return text.split(' ').filter((word: string) => word.trim().length > 0).length;
                           })()}
                         </p>
                       </div>
