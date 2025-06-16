@@ -454,7 +454,10 @@ export default function MockToefl() {
                           }))}
                         />
                         <p className="text-sm text-gray-500 mt-2">
-                          Word count: {(answers[currentQuestionData.id] || '').split(' ').filter((w) => w.length > 0).length}
+                          Word count: {(() => {
+                            const text = answers[currentQuestionData.id] || '';
+                            return text.split(' ').filter(word => word.trim().length > 0).length;
+                          })()}
                         </p>
                       </div>
                     </div>
