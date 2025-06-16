@@ -345,7 +345,7 @@ export default function MockToefl() {
 
   const TestInterface = () => {
     const currentSectionData = toeflSections.find(s => s.id === currentSection);
-    const currentQuestionData = sampleQuestions.find(q => q.section === currentSection && q.id === currentQuestion + 1);
+    const currentQuestionData = sampleQuestions[currentQuestion];
 
     return (
       <motion.div
@@ -454,7 +454,7 @@ export default function MockToefl() {
                           }))}
                         />
                         <p className="text-sm text-gray-500 mt-2">
-                          Word count: {(answers[currentQuestionData.id] || '').split(' ').filter((w: string) => w.length > 0).length}
+                          Word count: {(answers[currentQuestionData.id] || '').split(' ').filter((w) => w.length > 0).length}
                         </p>
                       </div>
                     </div>
