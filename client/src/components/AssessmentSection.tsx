@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { questions, calculateScore } from "@/lib/questions";
-import { CheckCircle2, Timer, Brain, TrendingUp } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Timer } from "lucide-react";
 import ConfettiCelebration from "./ConfettiCelebration";
 import QuizTimer from "./QuizTimer";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import fjMascotPath from "@assets/fj_mascot.png";
 
 interface AssessmentSectionProps {
   onComplete: (answers: Record<string, string>, scores: { 
@@ -23,13 +25,15 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
   const [startTime] = useState<number>(Date.now());
   const [timerPaused, setTimerPaused] = useState(false);
   const [timerSuccessMode, setTimerSuccessMode] = useState(false);
-  const [timePerQuestion] = useState(60);
-  const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [timePerQuestion] = useState(60); // 60 seconds per question
   const totalQuestions = questions.length;
   
+  // Update progress
   const progressPercentage = (currentQuestion / totalQuestions) * 100;
   
+  // Handle timer completion
   const handleTimeUp = () => {
+    // If no answer selected, pick the first option as default
     if (!userAnswers[`question-${currentQuestion}`]) {
       const defaultAnswer = questions[currentQuestion - 1].options[0].value;
       setUserAnswers({
@@ -38,8 +42,10 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
       });
     }
     
+    // Pause the timer and show timeout state (not success)
     setTimerPaused(true);
     
+    // Move to next question after a brief pause
     setTimeout(() => {
       if (currentQuestion < totalQuestions) {
         setCurrentQuestion(currentQuestion + 1);
@@ -48,32 +54,50 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
       } else {
         finishAssessment();
       }
-    }, 1000);
+    }, 800);
   };
   
+  // State for showing mascot completion animation
+  const [showCompletionMascot, setShowCompletionMascot] = useState(false);
+  
+  // Finish assessment and show results
   const finishAssessment = () => {
+    // Show confetti celebration
     setShowConfetti(true);
-    setShowCompletionModal(true);
     
+    // Show mascot animation with a small delay for better experience
+    setTimeout(() => {
+      setShowCompletionMascot(true);
+    }, 500);
+    
+    // Calculate completion time in seconds
+    const completionTime = Math.floor((Date.now() - startTime) / 1000);
+    
+    // Complete the assessment
     const scores = calculateScore(userAnswers);
     
+    // Send results after a delay to allow animations to complete
     setTimeout(() => {
-      setShowCompletionModal(false);
+      setShowCompletionMascot(false);
       setTimeout(() => {
         onComplete(userAnswers, scores);
       }, 500);
-    }, 3000);
+    }, 3000); // Slightly longer delay for more satisfying celebration
   };
   
+  // Handle answer selection with auto-submit
   const handleAnswerChange = (value: string) => {
+    // Update answers
     setUserAnswers({
       ...userAnswers,
       [`question-${currentQuestion}`]: value
     });
     
+    // Pause the timer and show success state in the QuizTimer component
     setTimerPaused(true);
     setTimerSuccessMode(true);
     
+    // Auto proceed to next question after a short delay
     setTimeout(() => {
       if (currentQuestion < totalQuestions) {
         setCurrentQuestion(currentQuestion + 1);
@@ -82,149 +106,119 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
       } else {
         finishAssessment();
       }
-    }, 1200);
+    }, 1200); // Longer delay to show the success state before proceeding
   };
   
+  // Handle navigation
+  const handlePrevious = () => {
+    if (currentQuestion > 1) {
+      setCurrentQuestion(currentQuestion - 1);
+    }
+  };
+  
+  const handleNext = () => {
+    if (currentQuestion < totalQuestions) {
+      setCurrentQuestion(currentQuestion + 1);
+    } else {
+      finishAssessment();
+    }
+  };
+  
+  // Get current question
   const question = questions[currentQuestion - 1];
   const currentAnswer = userAnswers[`question-${currentQuestion}`] || "";
-
+  
   return (
-    <section className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 py-12 flex items-center">
+    <section className="py-16 bg-gradient-to-b from-gray-50 to-white min-h-[80vh] flex items-center">
+      {/* Confetti Celebration */}
       <ConfettiCelebration active={showConfetti} duration={3000} />
       
-      {/* Completion Modal */}
-      <AnimatePresence>
-        {showCompletionModal && (
+      {/* Mascot Completion Modal */}
+      {showCompletionMascot && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            initial={{ scale: 0.5, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", damping: 12 }}
+            className="bg-white rounded-2xl p-8 max-w-md shadow-2xl relative overflow-hidden"
           >
-            <motion.div 
-              initial={{ scale: 0.8, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.8, opacity: 0, y: 20 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-white rounded-3xl p-10 max-w-md mx-auto shadow-2xl border border-slate-200"
-            >
-              <div className="text-center space-y-6">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                  className="mx-auto w-20 h-20 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center shadow-lg"
-                >
-                  <CheckCircle2 className="h-10 w-10 text-white" />
-                </motion.div>
-                
-                <motion.div
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.4 }}
-                >
-                  <h3 className="text-2xl font-bold text-slate-900 mb-3">Assessment Complete!</h3>
-                  <p className="text-slate-600">
-                    Calculating your personalized GRE score and study recommendations...
-                  </p>
-                </motion.div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-      
-      <div className="container mx-auto px-6 max-w-5xl">
-        {/* Progress Header */}
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 mb-8 shadow-lg border border-slate-200/50"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-4">
-              <div className="relative">
-                <div className="w-14 h-14 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl flex items-center justify-center shadow-lg">
-                  <span className="text-white font-bold text-lg">{currentQuestion}</span>
-                </div>
-                <div className="absolute -top-1 -right-1 w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center">
-                  <Brain className="w-3 h-3 text-white" />
-                </div>
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-slate-900">
-                  {question.type === "quantitative" ? "Quantitative" : "Verbal"} Reasoning
-                </h2>
-                <p className="text-slate-600 font-medium">Question {currentQuestion} of {totalQuestions}</p>
-              </div>
-            </div>
-            <div className="text-right">
-              <div className="text-3xl font-bold text-blue-600">{Math.round(progressPercentage)}%</div>
-              <div className="text-sm text-slate-600 font-medium">Progress</div>
-            </div>
-          </div>
-          
-          {/* Progress Bar */}
-          <div className="relative">
-            <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-              <motion.div 
-                className="h-full bg-gradient-to-r from-blue-600 to-indigo-700 rounded-full relative"
-                initial={{ width: 0 }}
-                animate={{ width: `${progressPercentage}%` }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-              </motion.div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Timer */}
-        <QuizTimer
-          initialTime={timePerQuestion}
-          questionNumber={currentQuestion}
-          totalQuestions={totalQuestions}
-          onTimeUp={handleTimeUp}
-          paused={timerPaused}
-          successMode={timerSuccessMode}
-        />
-        
-        {/* Main Question Card */}
-        <AnimatePresence mode="wait">
-          <motion.div 
-            key={currentQuestion}
-            initial={{ opacity: 0, x: 40, scale: 0.95 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: -40, scale: 0.95 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-xl border border-slate-200/50 overflow-hidden"
-          >
-            {/* Question Header */}
-            <div className="bg-gradient-to-r from-slate-50 to-blue-50/50 p-8 border-b border-slate-200/50">
-              <motion.h3 
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="text-2xl font-bold text-slate-900 mb-2"
-              >
-                {question.title}
-              </motion.h3>
-            </div>
+            <div className="absolute top-0 left-0 right-0 h-24 bg-primary/10 rounded-t-2xl" />
             
-            {/* Question Content */}
-            <div className="p-8">
-              <motion.div 
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
+            <div className="flex flex-col items-center relative z-10">
+              <motion.div
+                initial={{ y: 50, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.2 }}
-                className="mb-8"
+                className="mb-4"
               >
-                <p className="text-slate-700 text-lg leading-relaxed font-medium">
-                  {question.text}
-                </p>
+                <img 
+                  src={fjMascotPath} 
+                  alt="Foreign Jaoo Mascot" 
+                  className="h-40 w-40 object-contain" 
+                />
               </motion.div>
               
-              {/* Answer Options */}
+              <motion.h3
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.4 }}
+                className="text-2xl font-bold text-center text-gray-800 mb-4 font-styrene"
+              >
+                Excellent Work!
+              </motion.h3>
+              
+              <motion.p
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.6 }}
+                className="text-lg text-center text-gray-600 font-styrene"
+              >
+                Your GRE assessment is complete. We're calculating your personalized score now...
+              </motion.p>
+            </div>
+          </motion.div>
+        </div>
+      )}
+      
+      <div className="container mx-auto px-4">
+        <div className="max-w-3xl mx-auto">
+          {/* Quiz Timer with motivational animations */}
+          <QuizTimer
+            initialTime={timePerQuestion}
+            questionNumber={currentQuestion}
+            totalQuestions={totalQuestions}
+            onTimeUp={handleTimeUp}
+            paused={timerPaused}
+            successMode={timerSuccessMode}
+          />
+          
+          {/* Progress Bar and Question Type */}
+          <div className="mb-8">
+            <div className="flex justify-between items-center mb-3">
+              <div className="flex items-center">
+                <span className="inline-block px-3 py-1 bg-primary/10 text-primary text-sm font-medium rounded-full mr-2">
+                  {question.type === "quantitative" ? "Quantitative" : "Verbal"} Reasoning
+                </span>
+                <span className="text-sm font-medium text-gray-600">
+                  Question {currentQuestion} of {totalQuestions}
+                </span>
+              </div>
+              <span className="text-sm font-medium text-primary">
+                {Math.round(progressPercentage)}% Complete
+              </span>
+            </div>
+            <Progress value={progressPercentage} className="h-3 bg-gray-100" />
+          </div>
+          
+          {/* Question Container */}
+          <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-8">
+            <div className="bg-primary/5 px-8 py-4 border-b border-gray-100">
+              <h3 className="text-xl font-semibold text-gray-800">{question.title}</h3>
+            </div>
+            
+            <div className="p-8">
+              <p className="text-gray-700 mb-8 text-lg">{question.text}</p>
+              
               <RadioGroup 
                 value={currentAnswer} 
                 onValueChange={handleAnswerChange}
@@ -232,50 +226,62 @@ export default function AssessmentSection({ onComplete }: AssessmentSectionProps
               >
                 {question.options.map((option, idx) => (
                   <motion.div 
-                    key={idx}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 + idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                    className={`group relative flex items-center p-6 border-2 rounded-xl cursor-pointer transition-all duration-300 ${
-                      currentAnswer === option.value 
-                        ? 'border-blue-500 bg-gradient-to-r from-blue-50 to-indigo-50 shadow-lg shadow-blue-100' 
-                        : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'
-                    }`}
+                    key={idx} 
+                    className={`flex items-center p-4 border ${currentAnswer === option.value ? 'border-primary bg-primary/5' : 'border-gray-200'} rounded-lg hover:border-primary/50 hover:bg-gray-50 cursor-pointer transition-all duration-200`}
                     onClick={() => handleAnswerChange(option.value)}
-                    whileHover={{ scale: 1.01, y: -1 }}
-                    whileTap={{ scale: 0.99 }}
+                    whileHover={{ scale: 1.02, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}
+                    whileTap={{ scale: 0.98 }}
+                    animate={{ 
+                      y: currentAnswer === option.value ? [5, 0] : 0,
+                      backgroundColor: currentAnswer === option.value ? ["rgba(var(--primary), 0.2)", "rgba(var(--primary), 0.05)"] : undefined
+                    }}
+                    transition={{ duration: 0.3 }}
                   >
                     <RadioGroupItem 
                       value={option.value} 
                       id={`option-${idx}`} 
-                      className="mr-4 scale-110"
+                      className="mr-4"
                     />
                     <Label 
                       htmlFor={`option-${idx}`}
-                      className="cursor-pointer flex-1 font-medium text-slate-800 text-lg leading-relaxed"
+                      className="cursor-pointer flex-1 font-medium text-gray-700"
                     >
                       {option.text}
                     </Label>
-                    
                     {currentAnswer === option.value && (
                       <motion.div
-                        initial={{ scale: 0, rotate: -90 }}
+                        initial={{ scale: 0, rotate: -45 }}
                         animate={{ scale: 1, rotate: 0 }}
-                        transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                        className="w-8 h-8 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center shadow-lg"
+                        transition={{ 
+                          type: "spring", 
+                          stiffness: 260, 
+                          damping: 20 
+                        }}
                       >
-                        <CheckCircle2 className="h-5 w-5 text-white" />
+                        <CheckCircle2 className="h-5 w-5 text-primary ml-2" />
                       </motion.div>
                     )}
-                    
-                    {/* Subtle hover effect */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-50/50 to-transparent rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </motion.div>
                 ))}
               </RadioGroup>
             </div>
-          </motion.div>
-        </AnimatePresence>
+          </div>
+          
+          {/* Navigation Buttons */}
+          <div className="flex justify-between">
+            <Button
+              variant="outline"
+              onClick={handlePrevious}
+              disabled={currentQuestion === 1}
+              className="px-6 py-2.5 border border-gray-300 rounded-lg text-gray-700 bg-white font-medium hover:bg-gray-50 disabled:opacity-50 flex items-center gap-2 transition-all"
+            >
+              <ArrowLeft className="h-4 w-4" /> Previous
+            </Button>
+            <div className="text-sm text-gray-500 italic">
+              Select an answer to continue automatically
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

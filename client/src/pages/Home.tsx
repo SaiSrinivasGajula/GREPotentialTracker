@@ -28,12 +28,10 @@ export default function Home() {
   };
   
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 overflow-x-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent pointer-events-none" />
-      
+    <div className="min-h-screen flex flex-col bg-gray-50 text-dark overflow-x-hidden">
       <Header />
       
-      <main className="relative">
+      <main className="flex-grow mx-auto w-full max-w-screen-xl">
         {currentSection === "intro" && (
           <IntroSection onStartAssessment={() => handleSectionChange("assessment")} />
         )}

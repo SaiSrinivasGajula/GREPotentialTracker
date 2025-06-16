@@ -10,20 +10,11 @@
   }
 
   body {
-    @apply font-sans antialiased bg-gradient-to-br from-slate-50 via-white to-blue-50 text-slate-900;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply font-body antialiased bg-background text-foreground;
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply font-bold text-slate-900;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
-  
-  :root {
-    --shadow-elevation-low: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-elevation-medium: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    --shadow-elevation-high: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    --shadow-elevation-highest: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+    @apply font-heading;
   }
 }
 
