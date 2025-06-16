@@ -1,31 +1,16 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  FormDescription,
-} from "@/components/ui/form";
-import { motion } from "framer-motion";
-import fjMascotPath from "@assets/fj_mascot.png";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { leadFormSchema, type LeadFormData } from "@shared/schema";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { CheckCircle2, ArrowRight, Mail, Phone, BookOpen, Globe } from "lucide-react";
+import { motion } from "framer-motion";
+import { Sparkles, Send, Trophy, Target, Rocket, Mail } from "lucide-react";
 
 interface LeadFormProps {
   userAnswers: Record<string, string>;
@@ -40,329 +25,310 @@ interface LeadFormProps {
 export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-  
-  const form = useForm<LeadFormData>({
+  const queryClient = useQueryClient();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    reset,
+  } = useForm<LeadFormData>({
     resolver: zodResolver(leadFormSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      phone: "",
-      education: "",
-      targetCountries: [],
-      answers: userAnswers,
-      quantScore: scores.quantitative,
-      verbalScore: scores.verbal,
-      totalScore: scores.total,
-      consent: false, // Will be validated through the form
+  });
+
+  const createLeadMutation = useMutation({
+    mutationFn: (data: LeadFormData & { userAnswers: Record<string, string>; scores: any }) =>
+      apiRequest("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
+      toast({
+        title: "🎉 Score Sent Successfully!",
+        description: "Check your email for detailed results and study recommendations!",
+      });
+      reset();
+      onSubmitSuccess();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "❌ Submission Failed",
+        description: error.message || "Please try again or contact support.",
+        variant: "destructive",
+      });
     },
   });
-  
+
   async function onSubmit(data: LeadFormData) {
     setIsSubmitting(true);
     try {
-      const response = await apiRequest("POST", "/api/leads", data);
-      
-      // Check if response has the emailSent property
-      if (response && typeof response === 'object' && 'emailSent' in response && response.emailSent) {
-        toast({
-          title: "Form submitted successfully",
-          description: "We've sent your GRE score to your email",
-        });
-      } else {
-        toast({
-          title: "Form submitted successfully",
-          description: "Your information has been saved. Our team will contact you soon with your results.",
-        });
-      }
-      
-      onSubmitSuccess();
-    } catch (error) {
-      toast({
-        title: "Submission failed",
-        description: error instanceof Error ? error.message : "Please try again",
-        variant: "destructive",
+      await createLeadMutation.mutateAsync({
+        ...data,
+        userAnswers,
+        scores,
       });
     } finally {
       setIsSubmitting(false);
     }
   }
-  
+
+  const getScoreLevel = (score: number) => {
+    if (score >= 160) return { level: "Excellent", color: "text-emerald-600", bg: "bg-emerald-50", icon: Trophy };
+    if (score >= 150) return { level: "Good", color: "text-blue-600", bg: "bg-blue-50", icon: Target };
+    return { level: "Needs Work", color: "text-amber-600", bg: "bg-amber-50", icon: Rocket };
+  };
+
+  const quantLevel = getScoreLevel(scores.quantitative);
+  const verbalLevel = getScoreLevel(scores.verbal);
+
   return (
-    <section className="py-12 md:py-16 bg-gradient-to-b from-white to-gray-50 transition-all duration-500">
-      <div className="container mx-auto px-4">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800 tracking-tight font-styrene">
-              <span className="text-primary">Congratulations!</span> Your Score Is Ready
-            </h2>
-            <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed font-styrene">
-              Complete your profile to receive your detailed GRE score report by email
-            </p>
-          </div>
-          
-          <div className="bg-white rounded-2xl shadow-xl p-6 md:p-10 border border-gray-100">
+    <section className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 py-16 flex items-center">
+      <div className="container mx-auto px-6 max-w-4xl">
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="text-center mb-12"
+        >
+          {/* Energetic Header */}
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+            className="inline-flex items-center gap-3 bg-gradient-to-r from-emerald-50 to-blue-50 px-8 py-4 rounded-full border border-emerald-200 shadow-lg mb-8"
+          >
+            <Sparkles className="h-6 w-6 text-emerald-500" />
+            <span className="text-lg font-bold text-slate-900">🎉 YOUR GRE SCORE IS READY!</span>
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="text-4xl md:text-6xl font-bold text-slate-900 mb-6 leading-tight"
+          >
+            Amazing! You scored{" "}
+            <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              {scores.total}/340
+            </span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="text-xl text-slate-600 font-medium max-w-2xl mx-auto"
+          >
+            Get your personalized study plan + detailed score breakdown sent straight to your inbox! 📧✨
+          </motion.p>
+        </motion.div>
+
+        <div className="grid lg:grid-cols-2 gap-12 items-start">
+          {/* Score Breakdown */}
+          <motion.div
+            initial={{ opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.8, duration: 0.6 }}
+            className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 shadow-xl border border-slate-200/50"
+          >
+            <h3 className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-3">
+              <Trophy className="h-6 w-6 text-amber-500" />
+              Your Score Breakdown 🎯
+            </h3>
             
-            {/* Main content area */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-              {/* Left side - Form */}
-              <div className="order-2 lg:order-1">
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gray-700 font-medium">Full Name</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <Input 
-                                placeholder="John Doe" 
-                                className="pl-10 py-5 rounded-lg border-gray-200 focus:border-primary shadow-sm" 
-                                {...field} 
-                              />
-                              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <span className="text-primary/70"><CheckCircle2 className="h-5 w-5" /></span>
-                              </div>
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gray-700 font-medium">Email Address</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <Input 
-                                placeholder="you@example.com" 
-                                className="pl-10 py-5 rounded-lg border-gray-200 focus:border-primary shadow-sm" 
-                                {...field} 
-                              />
-                              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <span className="text-primary/70"><Mail className="h-5 w-5" /></span>
-                              </div>
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="phone"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-gray-700 font-medium">Phone Number</FormLabel>
-                          <FormControl>
-                            <div className="relative">
-                              <Input 
-                                placeholder="+1 (555) 123-4567" 
-                                className="pl-10 py-5 rounded-lg border-gray-200 focus:border-primary shadow-sm" 
-                                {...field} 
-                              />
-                              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <span className="text-primary/70"><Phone className="h-5 w-5" /></span>
-                              </div>
-                            </div>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <FormField
-                        control={form.control}
-                        name="education"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-gray-700 font-medium">Education Level</FormLabel>
-                            <Select 
-                              onValueChange={field.onChange} 
-                              defaultValue={field.value}
-                            >
-                              <FormControl>
-                                <div className="relative">
-                                  <SelectTrigger className="pl-10 py-5 rounded-lg border-gray-200 focus:border-primary shadow-sm">
-                                    <SelectValue placeholder="Select level" />
-                                  </SelectTrigger>
-                                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <span className="text-primary/70"><BookOpen className="h-5 w-5" /></span>
-                                  </div>
-                                </div>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="high_school">High School</SelectItem>
-                                <SelectItem value="bachelors">Bachelor's Degree</SelectItem>
-                                <SelectItem value="masters">Master's Degree</SelectItem>
-                                <SelectItem value="phd">PhD</SelectItem>
-                                <SelectItem value="other">Other</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="targetCountries"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-gray-700 font-medium">Target Countries</FormLabel>
-                            <div className="grid grid-cols-2 gap-2 border border-gray-200 rounded-lg p-3 shadow-sm">
-                              {[
-                                { id: "usa", label: "USA" },
-                                { id: "uk", label: "UK" },
-                                { id: "canada", label: "Canada" },
-                                { id: "australia", label: "Australia" },
-                                { id: "germany", label: "Germany" },
-                                { id: "other", label: "Other" },
-                              ].map((country) => (
-                                <div key={country.id} className="flex items-center space-x-2">
-                                  <Checkbox 
-                                    id={country.id}
-                                    className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
-                                    checked={(field.value || []).includes(country.id)}
-                                    onCheckedChange={(checked) => {
-                                      const currentValue = field.value || [];
-                                      if (checked) {
-                                        field.onChange([...currentValue, country.id]);
-                                      } else {
-                                        field.onChange(
-                                          currentValue.filter((value) => value !== country.id)
-                                        );
-                                      }
-                                    }}
-                                  />
-                                  <label 
-                                    htmlFor={country.id}
-                                    className="text-sm font-medium text-gray-700 cursor-pointer"
-                                  >
-                                    {country.label}
-                                  </label>
-                                </div>
-                              ))}
-                            </div>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    
-                    <FormField
-                      control={form.control}
-                      name="consent"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-start space-x-3 space-y-0 py-4 mt-2">
-                          <FormControl>
-                            <Checkbox
-                              className="data-[state=checked]:bg-primary data-[state=checked]:border-primary mt-1"
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                          <div className="space-y-1 leading-none">
-                            <FormLabel className="text-sm text-gray-700">
-                              I consent to Foreign Jaoo collecting and processing my data to provide me with GRE score estimates and study abroad information. I understand I can unsubscribe at any time.
-                            </FormLabel>
-                            <FormMessage />
-                          </div>
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <Button 
-                      type="submit" 
-                      disabled={isSubmitting}
-                      className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-5 px-6 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg text-lg flex items-center justify-center gap-2 mt-2"
-                    >
-                      {isSubmitting ? (
-                        "Getting Your Results..."
-                      ) : (
-                        <>UNLOCK MY GRE SCORE NOW! <ArrowRight className="w-5 h-5" /></>
-                      )}
-                    </Button>
-                  </form>
-                </Form>
-              </div>
-              
-              {/* Right side - Info card */}
-              <div className="order-1 lg:order-2 bg-gray-50 p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col justify-center">
-                <div className="flex flex-col items-center mb-8">
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6 }}
-                    className="relative mb-6"
-                  >
-                    <img 
-                      src={fjMascotPath} 
-                      alt="Foreign Jaoo Mascot" 
-                      className="w-32 h-32 object-contain" 
-                    />
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ delay: 0.4, type: "spring", stiffness: 200 }}
-                      className="absolute -top-2 -right-2 bg-primary text-white text-xs font-bold px-2 py-1 rounded-full"
-                    >
-                      GRE Pro!
-                    </motion.div>
-                  </motion.div>
-                  
-                  <h3 className="text-2xl font-semibold mb-4 text-gray-800 font-styrene text-center">📊 YOUR GRE SCORE IS READY!</h3>
-                  <p className="text-gray-600 mb-6 font-styrene text-center">
-                    You crushed the assessment! Now get:
-                  </p>
-                  <ul className="space-y-4">
-                    <li className="flex items-start gap-3">
-                      <div className="bg-primary/20 rounded-full p-1 mt-0.5">
-                        <CheckCircle2 className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <span className="font-medium text-gray-800">🔥 Score Breakdown</span>
-                        <p className="text-sm text-gray-600">See where you crushed it and where you need to level up</p>
-                      </div>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <div className="bg-primary/20 rounded-full p-1 mt-0.5">
-                        <CheckCircle2 className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <span className="font-medium text-gray-800">💯 Custom Study Hacks</span>
-                        <p className="text-sm text-gray-600">Based on your unique strengths and weaknesses</p>
-                      </div>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <div className="bg-primary/20 rounded-full p-1 mt-0.5">
-                        <CheckCircle2 className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <span className="font-medium text-gray-800">⚡ Instant Results</span>
-                        <p className="text-sm text-gray-600">Straight to your inbox, no waiting</p>
-                      </div>
-                    </li>
-                  </ul>
+            <div className="space-y-6">
+              {/* Quantitative Score */}
+              <div className={`p-6 rounded-2xl ${quantLevel.bg} border border-slate-200`}>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-3">
+                    <quantLevel.icon className={`h-5 w-5 ${quantLevel.color}`} />
+                    <span className="font-semibold text-slate-800">Quantitative</span>
+                  </div>
+                  <span className={`text-2xl font-bold ${quantLevel.color}`}>
+                    {scores.quantitative}/170
+                  </span>
                 </div>
-                <div className="mt-auto text-center">
-                  <p className="text-sm text-gray-500 font-bold uppercase py-2 px-3 bg-gray-100 rounded-lg">
-                    MISSION ACCOMPLISHED!
-                  </p>
-                  <p className="text-sm text-gray-600 mt-2">
-                    Drop your email below for your scores + study plan. Takes 5 seconds, helps you for months!
-                  </p>
+                <div className="flex items-center gap-2">
+                  <span className={`text-sm font-medium ${quantLevel.color}`}>
+                    {quantLevel.level}
+                  </span>
+                  <span className="text-sm text-slate-600">
+                    • Math & Problem Solving
+                  </span>
+                </div>
+              </div>
+
+              {/* Verbal Score */}
+              <div className={`p-6 rounded-2xl ${verbalLevel.bg} border border-slate-200`}>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-3">
+                    <verbalLevel.icon className={`h-5 w-5 ${verbalLevel.color}`} />
+                    <span className="font-semibold text-slate-800">Verbal</span>
+                  </div>
+                  <span className={`text-2xl font-bold ${verbalLevel.color}`}>
+                    {scores.verbal}/170
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`text-sm font-medium ${verbalLevel.color}`}>
+                    {verbalLevel.level}
+                  </span>
+                  <span className="text-sm text-slate-600">
+                    • Reading & Writing
+                  </span>
+                </div>
+              </div>
+
+              {/* Total Score */}
+              <div className="p-6 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200">
+                <div className="text-center">
+                  <div className="text-sm font-medium text-slate-600 mb-1">Total GRE Score</div>
+                  <div className="text-4xl font-bold text-blue-600 mb-2">{scores.total}/340</div>
+                  <div className="text-sm text-slate-600">
+                    🚀 Ready to unlock top universities worldwide!
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
+
+          {/* Lead Form */}
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 1, duration: 0.6 }}
+            className="bg-white/90 backdrop-blur-sm rounded-3xl p-8 shadow-xl border border-slate-200/50"
+          >
+            <div className="text-center mb-8">
+              <h3 className="text-2xl font-bold text-slate-900 mb-3 flex items-center justify-center gap-3">
+                <Mail className="h-6 w-6 text-blue-600" />
+                Get Your Complete Report! 📊
+              </h3>
+              <p className="text-slate-600 font-medium">
+                FREE personalized study plan + expert tips delivered to your email! 🎁
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="firstName" className="text-sm font-semibold text-slate-700 mb-2 block">
+                    First Name *
+                  </Label>
+                  <Input
+                    id="firstName"
+                    {...register("firstName")}
+                    className="h-12 rounded-xl border-slate-300 focus:border-blue-500 focus:ring-blue-500"
+                    placeholder="Your first name"
+                  />
+                  {errors.firstName && (
+                    <p className="text-red-500 text-sm mt-1">{errors.firstName.message}</p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="lastName" className="text-sm font-semibold text-slate-700 mb-2 block">
+                    Last Name *
+                  </Label>
+                  <Input
+                    id="lastName"
+                    {...register("lastName")}
+                    className="h-12 rounded-xl border-slate-300 focus:border-blue-500 focus:ring-blue-500"
+                    placeholder="Your last name"
+                  />
+                  {errors.lastName && (
+                    <p className="text-red-500 text-sm mt-1">{errors.lastName.message}</p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="email" className="text-sm font-semibold text-slate-700 mb-2 block">
+                  Email Address * 📧
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  {...register("email")}
+                  className="h-12 rounded-xl border-slate-300 focus:border-blue-500 focus:ring-blue-500"
+                  placeholder="your.email@example.com"
+                />
+                {errors.email && (
+                  <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="phone" className="text-sm font-semibold text-slate-700 mb-2 block">
+                  Phone Number * 📱
+                </Label>
+                <Input
+                  id="phone"
+                  {...register("phone")}
+                  className="h-12 rounded-xl border-slate-300 focus:border-blue-500 focus:ring-blue-500"
+                  placeholder="+1 (555) 123-4567"
+                />
+                {errors.phone && (
+                  <p className="text-red-500 text-sm mt-1">{errors.phone.message}</p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="targetCountry" className="text-sm font-semibold text-slate-700 mb-2 block">
+                  Dream Study Destination 🌎
+                </Label>
+                <Input
+                  id="targetCountry"
+                  {...register("targetCountry")}
+                  className="h-12 rounded-xl border-slate-300 focus:border-blue-500 focus:ring-blue-500"
+                  placeholder="e.g., USA, Canada, UK, Australia..."
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="comments" className="text-sm font-semibold text-slate-700 mb-2 block">
+                  Goals & Questions 💭
+                </Label>
+                <Textarea
+                  id="comments"
+                  {...register("comments")}
+                  className="min-h-[100px] rounded-xl border-slate-300 focus:border-blue-500 focus:ring-blue-500 resize-none"
+                  placeholder="Tell us about your study abroad goals, dream universities, or any questions you have..."
+                />
+              </div>
+
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full h-14 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white text-lg font-bold rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300"
+                >
+                  <span className="flex items-center justify-center gap-3">
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        Sending Your Score...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-5 w-5" />
+                        🚀 SEND MY SCORE & STUDY PLAN!
+                      </>
+                    )}
+                  </span>
+                </Button>
+              </motion.div>
+
+              <p className="text-center text-sm text-slate-500">
+                🔒 Your information is secure and will never be shared. We respect your privacy!
+              </p>
+            </form>
+          </motion.div>
         </div>
       </div>
     </section>

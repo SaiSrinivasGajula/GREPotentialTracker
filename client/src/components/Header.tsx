@@ -1,31 +1,49 @@
-import logoPath from "@assets/Main Logo.jpg";
 import { motion } from "framer-motion";
+import foreignJaooLogoPath from "@assets/ForeignJaooLogo_Final-04.png";
 
 export default function Header() {
   return (
     <motion.header 
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      className="relative bg-white/95 backdrop-blur-xl border-b border-gray-100/50 shadow-lg shadow-gray-100/20 sticky top-0 z-50"
+      className="relative bg-white/95 backdrop-blur-lg border-b border-slate-200/50 shadow-sm"
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-primary/3 via-transparent to-primary/3" />
+      <div className="absolute inset-0 bg-gradient-to-r from-blue-50/50 via-transparent to-indigo-50/50" />
       
-      <div className="relative container mx-auto px-6 py-4">
-        <div className="flex justify-center items-center">
-          <motion.div
-            whileHover={{ scale: 1.05, rotate: 1 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="cursor-pointer"
-            onClick={() => window.location.href = '/'}
+      <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="flex items-center justify-between h-20">
+          {/* Logo Section */}
+          <motion.div 
+            className="flex items-center space-x-4"
+            whileHover={{ scale: 1.02 }}
+            transition={{ duration: 0.2 }}
           >
-            <img 
-              src={logoPath} 
-              alt="Foreign Jaoo" 
-              className="h-16 w-auto object-contain drop-shadow-sm filter brightness-110" 
-            />
+            <div className="w-12 h-12 bg-white rounded-xl shadow-md p-2 flex items-center justify-center">
+              <img 
+                src={foreignJaooLogoPath} 
+                alt="Foreign Jaoo" 
+                className="w-8 h-8 object-contain"
+              />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">Foreign Jaoo</h1>
+              <p className="text-sm text-slate-600 font-medium">GRE Assessment</p>
+            </div>
           </motion.div>
+
+          {/* Trust Indicators */}
+          <div className="hidden md:flex items-center space-x-8">
+            <div className="flex items-center space-x-2 text-slate-600">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+              <span className="text-sm font-medium">Secure & Confidential</span>
+            </div>
+            
+            <div className="text-right">
+              <div className="text-sm font-semibold text-slate-900">Free Assessment</div>
+              <div className="text-xs text-slate-600">No Registration Required</div>
+            </div>
+          </div>
         </div>
       </div>
     </motion.header>
