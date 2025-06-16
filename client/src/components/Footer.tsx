@@ -1,99 +1,127 @@
-import { 
-  Facebook, 
-  Instagram, 
-  Twitter, 
-  Linkedin,
-  Globe,
-  Mail,
-  PhoneCall
-} from "lucide-react";
-import logoPath from "@assets/ForeignJaooLogo_Final-03.jpg";
+import { motion } from "framer-motion";
+import { Mail, Phone, MapPin, ExternalLink, Heart } from "lucide-react";
+import foreignJaooLogoPath from "@assets/ForeignJaooLogo_Final-04.png";
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-950 text-white py-8">
-      <div className="max-w-screen-xl mx-auto px-4">
-        <div className="flex flex-col md:flex-row justify-between mb-6">
-          <div className="mb-6 md:mb-0 md:w-1/3 md:pr-4">
-            <div className="flex items-center mb-4">
-              <img 
-                src={logoPath} 
-                alt="Foreign Jaoo Logo" 
-                className="h-16 w-auto object-contain" 
-              />
+    <footer className="relative bg-slate-900 text-white">
+      {/* Subtle gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900" />
+      
+      <div className="relative max-w-7xl mx-auto px-6 lg:px-8 py-16">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12">
+          {/* Company Info */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="lg:col-span-2"
+          >
+            <div className="flex items-center space-x-3 mb-6">
+              <div className="w-12 h-12 bg-white rounded-xl p-2 flex items-center justify-center">
+                <img 
+                  src={foreignJaooLogoPath} 
+                  alt="Foreign Jaoo" 
+                  className="w-8 h-8 object-contain"
+                />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold">Foreign Jaoo</h3>
+                <p className="text-slate-400 text-sm">Study Abroad Experts</p>
+              </div>
             </div>
-            <p className="text-gray-300 mb-4 leading-relaxed text-sm">
-              Helping ambitious students achieve their study abroad dreams with personalized guidance and expert advice.
+            
+            <p className="text-slate-300 mb-6 leading-relaxed max-w-md">
+              Empowering students worldwide to achieve their dreams of studying abroad. 
+              From GRE preparation to university applications, we're your trusted partner 
+              in international education.
             </p>
-            <div className="flex space-x-3">
-              <a href="#" className="bg-gray-800 p-1.5 rounded-full hover:bg-primary transition-colors duration-300">
-                <Facebook className="w-4 h-4" />
-              </a>
-              <a href="#" className="bg-gray-800 p-1.5 rounded-full hover:bg-primary transition-colors duration-300">
-                <Instagram className="w-4 h-4" />
-              </a>
-              <a href="#" className="bg-gray-800 p-1.5 rounded-full hover:bg-primary transition-colors duration-300">
-                <Twitter className="w-4 h-4" />
-              </a>
-              <a href="#" className="bg-gray-800 p-1.5 rounded-full hover:bg-primary transition-colors duration-300">
-                <Linkedin className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 md:w-2/3">
-            <div>
-              <h3 className="text-base font-semibold mb-3 text-white">Company</h3>
-              <ul className="space-y-2">
-                <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> About Us</a></li>
-                <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> Services</a></li>
-                <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> Success Stories</a></li>
-                <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> Blog</a></li>
-              </ul>
-            </div>
             
-            <div>
-              <h3 className="text-base font-semibold mb-3 text-white">Support</h3>
-              <ul className="space-y-2">
-                <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> FAQ</a></li>
-                <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> Resources</a></li>
-                <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> Contact Support</a></li>
-                <li><a href="#" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center text-xs"><Globe className="w-3 h-3 mr-1" /> Book a Consultation</a></li>
-              </ul>
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 text-sm text-slate-400">
+                <Heart className="h-4 w-4 text-red-400" />
+                <span>Trusted by 15,000+ students</span>
+              </div>
             </div>
-            
-            <div>
-              <h3 className="text-base font-semibold mb-3 text-white">Contact</h3>
-              <ul className="space-y-2">
-                <li className="flex items-center text-gray-300">
-                  <Mail className="w-3 h-3 mr-1 text-primary" />
-                  <span className="text-xs">info@foreignjaoo.com</span>
+          </motion.div>
+
+          {/* Contact Info */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+          >
+            <h4 className="text-lg font-semibold mb-6">Contact Us</h4>
+            <div className="space-y-4">
+              <div className="flex items-center gap-3 text-slate-300">
+                <Mail className="h-4 w-4 text-blue-400" />
+                <span className="text-sm">hello@foreignjaoo.com</span>
+              </div>
+              <div className="flex items-center gap-3 text-slate-300">
+                <Phone className="h-4 w-4 text-green-400" />
+                <span className="text-sm">+1 (555) 123-4567</span>
+              </div>
+              <div className="flex items-center gap-3 text-slate-300">
+                <MapPin className="h-4 w-4 text-red-400" />
+                <span className="text-sm">Global Offices</span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Services */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+          >
+            <h4 className="text-lg font-semibold mb-6">Our Services</h4>
+            <ul className="space-y-3">
+              {[
+                "GRE Preparation",
+                "University Applications",
+                "Visa Assistance",
+                "Study Abroad Consulting",
+                "Scholarship Guidance"
+              ].map((service, index) => (
+                <li key={service}>
+                  <motion.a
+                    href="#"
+                    className="text-slate-300 hover:text-white transition-colors duration-200 text-sm flex items-center gap-2 group"
+                    whileHover={{ x: 4 }}
+                  >
+                    <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                    {service}
+                  </motion.a>
                 </li>
-                <li className="flex items-center text-gray-300">
-                  <PhoneCall className="w-3 h-3 mr-1 text-primary" />
-                  <span className="text-xs">+1 (555) 123-4567</span>
-                </li>
-              </ul>
+              ))}
+            </ul>
+          </motion.div>
+        </div>
+
+        {/* Bottom Section */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+          className="mt-12 pt-8 border-t border-slate-700"
+        >
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-slate-400 text-sm">
+              © 2025 Foreign Jaoo. All rights reserved. Helping dreams take flight.
+            </p>
+            <div className="flex items-center gap-6">
+              <a href="#" className="text-slate-400 hover:text-white transition-colors duration-200 text-sm">
+                Privacy Policy
+              </a>
+              <a href="#" className="text-slate-400 hover:text-white transition-colors duration-200 text-sm">
+                Terms of Service
+              </a>
+              <a href="#" className="text-slate-400 hover:text-white transition-colors duration-200 text-sm">
+                Support
+              </a>
             </div>
           </div>
-        </div>
-        
-        <div className="border-t border-gray-800 pt-4 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-xs text-gray-400 mb-2 md:mb-0">
-            &copy; {new Date().getFullYear()} Foreign Jaoo. All rights reserved.
-          </p>
-          <div className="flex space-x-4">
-            <a href="#" className="text-xs text-gray-400 hover:text-white transition-colors duration-200">
-              Privacy Policy
-            </a>
-            <a href="#" className="text-xs text-gray-400 hover:text-white transition-colors duration-200">
-              Terms of Service
-            </a>
-            <a href="#" className="text-xs text-gray-400 hover:text-white transition-colors duration-200">
-              Cookie Policy
-            </a>
-          </div>
-        </div>
+        </motion.div>
       </div>
     </footer>
   );

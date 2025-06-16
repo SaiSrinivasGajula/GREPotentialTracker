@@ -37,12 +37,8 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
   });
 
   const createLeadMutation = useMutation({
-    mutationFn: (data: LeadFormData & { userAnswers: Record<string, string>; scores: any }) =>
-      apiRequest("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      }),
+    mutationFn: (data: LeadFormData) =>
+      apiRequest("/api/leads", "POST", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
       toast({
@@ -64,11 +60,15 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
   async function onSubmit(data: LeadFormData) {
     setIsSubmitting(true);
     try {
-      await createLeadMutation.mutateAsync({
+      const submissionData: LeadFormData = {
         ...data,
-        userAnswers,
-        scores,
-      });
+        answers: userAnswers,
+        quantScore: scores.quantitative,
+        verbalScore: scores.verbal,
+        totalScore: scores.total,
+        consent: true,
+      };
+      await createLeadMutation.mutateAsync(submissionData);
     } finally {
       setIsSubmitting(false);
     }
@@ -212,36 +212,19 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="firstName" className="text-sm font-semibold text-slate-700 mb-2 block">
-                    First Name *
-                  </Label>
-                  <Input
-                    id="firstName"
-                    {...register("firstName")}
-                    className="h-12 rounded-xl border-slate-300 focus:border-blue-500 focus:ring-blue-500"
-                    placeholder="Your first name"
-                  />
-                  {errors.firstName && (
-                    <p className="text-red-500 text-sm mt-1">{errors.firstName.message}</p>
-                  )}
-                </div>
-
-                <div>
-                  <Label htmlFor="lastName" className="text-sm font-semibold text-slate-700 mb-2 block">
-                    Last Name *
-                  </Label>
-                  <Input
-                    id="lastName"
-                    {...register("lastName")}
-                    className="h-12 rounded-xl border-slate-300 focus:border-blue-500 focus:ring-blue-500"
-                    placeholder="Your last name"
-                  />
-                  {errors.lastName && (
-                    <p className="text-red-500 text-sm mt-1">{errors.lastName.message}</p>
-                  )}
-                </div>
+              <div>
+                <Label htmlFor="name" className="text-sm font-semibold text-slate-700 mb-2 block">
+                  Full Name *
+                </Label>
+                <Input
+                  id="name"
+                  {...register("name")}
+                  className="h-12 rounded-xl border-slate-300 focus:border-blue-500 focus:ring-blue-500"
+                  placeholder="Your full name"
+                />
+                {errors.name && (
+                  <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+                )}
               </div>
 
               <div>
@@ -276,24 +259,12 @@ export default function LeadForm({ userAnswers, scores, onSubmitSuccess }: LeadF
               </div>
 
               <div>
-                <Label htmlFor="targetCountry" className="text-sm font-semibold text-slate-700 mb-2 block">
-                  Dream Study Destination 🌎
-                </Label>
-                <Input
-                  id="targetCountry"
-                  {...register("targetCountry")}
-                  className="h-12 rounded-xl border-slate-300 focus:border-blue-500 focus:ring-blue-500"
-                  placeholder="e.g., USA, Canada, UK, Australia..."
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="comments" className="text-sm font-semibold text-slate-700 mb-2 block">
+                <Label htmlFor="education" className="text-sm font-semibold text-slate-700 mb-2 block">
                   Goals & Questions 💭
                 </Label>
                 <Textarea
-                  id="comments"
-                  {...register("comments")}
+                  id="education"
+                  {...register("education")}
                   className="min-h-[100px] rounded-xl border-slate-300 focus:border-blue-500 focus:ring-blue-500 resize-none"
                   placeholder="Tell us about your study abroad goals, dream universities, or any questions you have..."
                 />
