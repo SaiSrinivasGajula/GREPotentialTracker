@@ -1525,6 +1525,334 @@ export default function MockToefl() {
     );
   }
 
+  if (currentStep === "leadFormDetails") {
+    const { toast } = useToast();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    
+    const form = useForm<LeadFormData>({
+      resolver: zodResolver(leadFormSchema),
+      defaultValues: {
+        name: "",
+        email: "",
+        phone: "",
+        education: "",
+        targetUniversity: "",
+        intakeYear: "",
+        testType: "TOEFL",
+        currentEnglishLevel: "",
+        studyAbroad: true,
+        marketingConsent: false
+      }
+    });
+
+    const onSubmit = async (data: LeadFormData) => {
+      setIsSubmitting(true);
+      try {
+        // Calculate TOEFL scores for lead data
+        const sectionResults = selectedSections.map(sectionId => {
+          if (sectionId === "reading") {
+            let correctAnswers = 0;
+            const totalQuestions = readingPassages.reduce((total, passage) => total + passage.questions.length, 0);
+            
+            readingPassages.forEach(passage => {
+              passage.questions.forEach(question => {
+                if (answers[question.id] === question.correctAnswer) {
+                  correctAnswers++;
+                }
+              });
+            });
+            
+            return {
+              section: sectionId,
+              correct: correctAnswers,
+              total: totalQuestions,
+              score: calculateTOEFLReadingScore(correctAnswers, totalQuestions)
+            };
+          } else {
+            const sectionQuestions = sampleQuestions.filter(q => q.section === sectionId);
+            let correctAnswers = 0;
+            
+            sectionQuestions.forEach(question => {
+              if (answers[question.id] === question.correctAnswer) {
+                correctAnswers++;
+              }
+            });
+            
+            const score = Math.round((correctAnswers / sectionQuestions.length) * 30);
+            return {
+              section: sectionId,
+              correct: correctAnswers,
+              total: sectionQuestions.length,
+              score: Math.min(30, Math.max(0, score))
+            };
+          }
+        });
+
+        const totalScore = sectionResults.reduce((sum, result) => sum + result.score, 0);
+
+        // Create lead data with TOEFL scores
+        const leadData = {
+          ...data,
+          testScores: JSON.stringify({
+            toefl: {
+              sections: sectionResults,
+              total: totalScore,
+              completedSections: selectedSections,
+              testDate: new Date().toISOString()
+            }
+          })
+        };
+
+        await apiRequest("/api/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(leadData)
+        });
+
+        toast({
+          title: "Success!",
+          description: "Your information has been saved. Check your email for detailed results and additional practice tests.",
+        });
+
+        setCurrentStep("results");
+      } catch (error) {
+        console.error("Error submitting lead:", error);
+        toast({
+          title: "Error",
+          description: "Failed to save your information. Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50"
+      >
+        <Header />
+        <div className="container mx-auto px-4 py-16">
+          <div className="max-w-2xl mx-auto">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="text-center mb-12"
+            >
+              <h1 className="font-display text-4xl font-bold text-gray-900 mb-4">
+                Get Your Complete Results
+              </h1>
+              <p className="text-xl text-gray-600">
+                Enter your details to receive your personalized TOEFL score report and access to additional practice materials.
+              </p>
+            </motion.div>
+
+            <Card className="p-8">
+              <CardContent>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <FormField
+                        control={form.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex items-center gap-2">
+                              <span>Full Name</span>
+                            </FormLabel>
+                            <FormControl>
+                              <Input placeholder="Enter your full name" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex items-center gap-2">
+                              <Mail className="w-4 h-4" />
+                              <span>Email Address</span>
+                            </FormLabel>
+                            <FormControl>
+                              <Input type="email" placeholder="your.email@example.com" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <FormField
+                        control={form.control}
+                        name="phone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex items-center gap-2">
+                              <Phone className="w-4 h-4" />
+                              <span>Phone Number</span>
+                            </FormLabel>
+                            <FormControl>
+                              <Input placeholder="+1 (555) 123-4567" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="education"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Current Education Level</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select your education level" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="high-school">High School</SelectItem>
+                                <SelectItem value="undergraduate">Undergraduate</SelectItem>
+                                <SelectItem value="graduate">Graduate</SelectItem>
+                                <SelectItem value="postgraduate">Postgraduate</SelectItem>
+                                <SelectItem value="professional">Professional</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <FormField
+                        control={form.control}
+                        name="targetUniversity"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex items-center gap-2">
+                              <Globe className="w-4 h-4" />
+                              <span>Target University/Country</span>
+                            </FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g., Harvard University, USA" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="intakeYear"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Intended Intake Year</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select intake year" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="2025">2025</SelectItem>
+                                <SelectItem value="2026">2026</SelectItem>
+                                <SelectItem value="2027">2027</SelectItem>
+                                <SelectItem value="2028">2028</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <FormField
+                      control={form.control}
+                      name="currentEnglishLevel"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Current English Proficiency Level</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select your current level" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="beginner">Beginner</SelectItem>
+                              <SelectItem value="intermediate">Intermediate</SelectItem>
+                              <SelectItem value="upper-intermediate">Upper Intermediate</SelectItem>
+                              <SelectItem value="advanced">Advanced</SelectItem>
+                              <SelectItem value="native">Native/Near Native</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="bg-blue-50 p-6 rounded-lg">
+                      <h3 className="font-semibold text-lg mb-3 text-blue-900">What You'll Receive:</h3>
+                      <ul className="space-y-2 text-blue-800">
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4" />
+                          Detailed TOEFL score analysis with Cambridge DB scaling
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4" />
+                          Personalized study plan based on your performance
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4" />
+                          Access to 5+ additional practice tests
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <CheckCircle className="w-4 h-4" />
+                          University application guidance
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-4 pt-6">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setCurrentStep("leadForm")}
+                        className="flex-1"
+                      >
+                        Back
+                      </Button>
+                      
+                      <Button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+                      >
+                        {isSubmitting ? "Sending..." : "Get My Results"}
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </div>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+        <Footer />
+      </motion.div>
+    );
+  }
+
   if (currentStep === "results") {
     // Calculate actual scores based on answers
     const calculateSectionScore = (sectionId: string) => {
