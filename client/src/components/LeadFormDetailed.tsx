@@ -81,7 +81,8 @@ export default function LeadFormDetailed({ answers, selectedSections, onSuccess,
         answers: answers,
         quantScore: sectionResults.find(r => r.section === "reading")?.score || 0,
         verbalScore: 0,
-        totalScore: totalScore
+        totalScore: totalScore,
+        testType: "TOEFL"
       };
 
       const response = await fetch("/api/leads", {

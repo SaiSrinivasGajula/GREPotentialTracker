@@ -94,8 +94,78 @@ class NodemailerEmailService implements EmailService {
     try {
       log(`Attempting to send email to: ${lead.email}`, 'email');
       
-      // Create HTML for the score email
-      const html = `
+      // Determine test type and create appropriate email content
+      const isGRE = !lead.testType || lead.testType === 'GRE';
+      const isTOEFL = lead.testType === 'TOEFL';
+      
+      let html: string;
+      
+      if (isTOEFL) {
+        // TOEFL email template
+        html = `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <div style="background-color: #059669; padding: 20px; color: white; text-align: center; border-radius: 4px 4px 0 0;">
+              <h1 style="margin: 0;">Your TOEFL Practice Test Results</h1>
+            </div>
+            <div style="background-color: #f9fafb; padding: 20px; border-radius: 0 0 4px 4px; border: 1px solid #e5e7eb; border-top: none;">
+              <p style="font-size: 16px;">Dear ${lead.name},</p>
+              <p style="font-size: 16px;">Thank you for taking the Foreign Jaoo TOEFL practice test. Here are your estimated TOEFL scores:</p>
+              
+              <div style="background-color: white; border: 1px solid #e5e7eb; border-radius: 4px; padding: 15px; margin-bottom: 20px;">
+                <h2 style="color: #059669; margin-top: 0; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px;">Your TOEFL Practice Score</h2>
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="padding: 10px 0; font-weight: bold;">Reading:</td>
+                    <td style="padding: 10px 0; text-align: right; font-weight: bold;">${lead.quantScore || 0}/30</td>
+                  </tr>
+                  <tr style="background-color: #f9fafb;">
+                    <td style="padding: 10px 0; font-weight: bold;">Listening:</td>
+                    <td style="padding: 10px 0; text-align: right; font-weight: bold;">-/30</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 10px 0; font-weight: bold;">Speaking:</td>
+                    <td style="padding: 10px 0; text-align: right; font-weight: bold;">-/30</td>
+                  </tr>
+                  <tr style="background-color: #f9fafb;">
+                    <td style="padding: 10px 0; font-weight: bold;">Writing:</td>
+                    <td style="padding: 10px 0; text-align: right; font-weight: bold;">-/30</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 10px 0; font-size: 18px; font-weight: bold; color: #059669;">Total Score:</td>
+                    <td style="padding: 10px 0; text-align: right; font-size: 18px; font-weight: bold; color: #059669;">${lead.totalScore || 0}/120</td>
+                  </tr>
+                </table>
+              </div>
+
+              <p style="font-size: 16px;">What do these scores mean?</p>
+              <ul style="font-size: 16px;">
+                <li><strong>Reading:</strong> Measures your ability to understand academic texts and passages.</li>
+                <li><strong>Listening:</strong> Evaluates comprehension of spoken English in academic settings.</li>
+                <li><strong>Speaking:</strong> Assesses your ability to speak clearly and coherently.</li>
+                <li><strong>Writing:</strong> Tests your ability to write clearly and effectively.</li>
+              </ul>
+              
+              <p style="font-size: 16px;">This is a practice test result based on the Reading section only. The actual TOEFL iBT includes all four sections and provides a more comprehensive assessment.</p>
+              
+              <div style="background-color: #ecfdf5; border-left: 4px solid #059669; padding: 15px; margin: 20px 0;">
+                <p style="margin: 0; font-size: 16px;"><strong>Next Steps:</strong> Our advisors will reach out to you soon to discuss your study abroad options and provide personalized TOEFL preparation strategies.</p>
+              </div>
+              
+              <div style="text-align: center; margin-top: 30px;">
+                <a href="#" style="display: inline-block; background-color: #059669; color: white; text-decoration: none; padding: 12px 24px; border-radius: 4px; font-weight: bold; margin-right: 10px;">Get Full TOEFL Course</a>
+                <a href="#" style="display: inline-block; background-color: white; color: #059669; text-decoration: none; padding: 12px 24px; border-radius: 4px; font-weight: bold; border: 1px solid #059669;">Book a Consultation</a>
+              </div>
+              
+              <p style="font-size: 14px; color: #6b7280; margin-top: 30px; text-align: center;">
+                If you have any questions, please contact us at info@foreignjaoo.com<br>
+                © 2025 Foreign Jaoo. All rights reserved.
+              </p>
+            </div>
+          </div>
+        `;
+      } else {
+        // GRE email template
+        html = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <div style="background-color: #3b82f6; padding: 20px; color: white; text-align: center; border-radius: 4px 4px 0 0;">
             <h1 style="margin: 0;">Your GRE Assessment Results</h1>
@@ -141,11 +211,12 @@ class NodemailerEmailService implements EmailService {
             
             <p style="font-size: 14px; color: #6b7280; margin-top: 30px; text-align: center;">
               If you have any questions, please contact us at info@foreignjaoo.com<br>
-              © ${new Date().getFullYear()} Foreign Jaoo. All rights reserved.
+              © 2025 Foreign Jaoo. All rights reserved.
             </p>
           </div>
         </div>
-      `;
+        `;
+      }
 
       // Prepare the from field correctly
       let fromEmail = process.env.SMTP_FROM || 'info@foreignjaoo.com';
@@ -164,7 +235,7 @@ class NodemailerEmailService implements EmailService {
       const mailOptions = {
         from: fromEmail,
         to: lead.email,
-        subject: 'Your GRE Assessment Results',
+        subject: isTOEFL ? 'Your TOEFL Practice Test Results' : 'Your GRE Assessment Results',
         html: html,
       };
       

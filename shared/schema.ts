@@ -28,6 +28,7 @@ export const leads = pgTable("leads", {
   quantScore: integer("quant_score"),
   verbalScore: integer("verbal_score"),
   totalScore: integer("total_score"),
+  testType: text("test_type").default("GRE"), // Add test type field
   createdAt: text("created_at").notNull(),
 });
 
