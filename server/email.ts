@@ -93,10 +93,11 @@ class NodemailerEmailService implements EmailService {
   async sendScoreEmail(lead: Lead): Promise<boolean> {
     try {
       log(`Attempting to send email to: ${lead.email}`, 'email');
+      log(`Lead testType: ${lead.testType}`, 'email');
       
       // Determine test type and create appropriate email content
-      const isGRE = !lead.testType || lead.testType === 'GRE';
       const isTOEFL = lead.testType === 'TOEFL';
+      const isGRE = !isTOEFL;
       
       let html: string;
       
