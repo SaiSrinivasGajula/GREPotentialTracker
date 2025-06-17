@@ -215,6 +215,7 @@ export default function MockToefl() {
     setCurrentStep("test");
     setCurrentSection(selectedSections[0]);
     setCurrentQuestion(0);
+    setAnswers({});
     const section = toeflSections.find(s => s.id === selectedSections[0]);
     setTimeRemaining(section ? section.duration * 60 : 3600);
     setIsTestActive(true);
@@ -258,39 +259,68 @@ export default function MockToefl() {
               transition={{ delay: 0.4 }}
               className="text-xl text-gray-600 max-w-3xl mx-auto mb-12"
             >
-              Experience the updated TOEFL iBT format with 2 reading passages, 
-              integrated writing task, and authentic question types.
+              Choose a specific section to practice or take the complete test to assess your TOEFL readiness.
             </motion.p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8 mb-12 max-w-4xl mx-auto">
             {toeflSections.map((section, index) => (
               <motion.div
                 key={section.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 * index }}
-                className="text-center"
+                whileHover={{ y: -4 }}
+                className="cursor-pointer"
+                onClick={() => {
+                  setSelectedSections([section.id]);
+                  startTest();
+                }}
               >
-                <div className={`w-16 h-16 bg-gradient-to-r ${section.color} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
-                  <section.icon className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="font-display font-semibold text-lg mb-2">{section.name}</h3>
-                <p className="text-gray-600 text-sm mb-2">{section.duration} minutes</p>
-                <p className="text-gray-500 text-sm">{section.description}</p>
+                <Card className="p-6 border-2 border-gray-200 hover:border-blue-400 hover:shadow-lg transition-all duration-300">
+                  <CardContent className="text-center p-0">
+                    <div className={`w-16 h-16 bg-gradient-to-r ${section.color} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
+                      <section.icon className="w-8 h-8 text-white" />
+                    </div>
+                    <h3 className="font-display font-semibold text-xl mb-2">{section.name}</h3>
+                    <p className="text-blue-600 font-medium text-lg mb-2">{section.duration} minutes</p>
+                    <p className="text-gray-600 text-sm mb-4">{section.description}</p>
+                    <Button 
+                      size="sm" 
+                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                    >
+                      Practice {section.name}
+                    </Button>
+                  </CardContent>
+                </Card>
               </motion.div>
             ))}
           </div>
 
           <div className="text-center">
-            <Button
-              size="lg"
-              onClick={() => setCurrentStep("section-select")}
-              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 text-lg"
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="bg-white rounded-xl border-2 border-gray-200 p-8 max-w-md mx-auto mb-8"
             >
-              Start Practice Test
-              <ArrowRight className="w-5 h-5 ml-2" />
-            </Button>
+              <div className="w-20 h-20 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-10 h-10 text-white" />
+              </div>
+              <h3 className="font-display font-semibold text-xl mb-2">Complete Practice Test</h3>
+              <p className="text-gray-600 text-sm mb-6">Take all four sections in one session for full TOEFL experience</p>
+              <Button
+                size="lg"
+                onClick={() => {
+                  setSelectedSections(["reading", "listening", "speaking", "writing"]);
+                  startTest();
+                }}
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-3 text-lg w-full"
+              >
+                Start Full Test
+                <ArrowRight className="w-5 h-5 ml-2" />
+              </Button>
+            </motion.div>
           </div>
         </div>
         <Footer />
@@ -298,82 +328,7 @@ export default function MockToefl() {
     );
   }
 
-  if (currentStep === "section-select") {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50"
-      >
-        <Header />
-        <div className="container mx-auto px-4 py-16">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-12">
-              <h1 className="font-display text-4xl font-bold text-gray-900 mb-4">
-                Choose Your Practice Sections
-              </h1>
-              <p className="text-xl text-gray-600">
-                Select the sections you'd like to practice. You can choose one or multiple sections.
-              </p>
-            </div>
 
-            <div className="grid md:grid-cols-2 gap-6 mb-12">
-              {toeflSections.map((section) => (
-                <motion.div
-                  key={section.id}
-                  whileHover={{ y: -4 }}
-                  className={`p-6 rounded-xl border-2 cursor-pointer transition-all ${
-                    selectedSections.includes(section.id)
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-blue-300'
-                  }`}
-                  onClick={() => handleSectionToggle(section.id)}
-                >
-                  <div className="flex items-center gap-4">
-                    <div className={`w-12 h-12 bg-gradient-to-r ${section.color} rounded-lg flex items-center justify-center`}>
-                      <section.icon className="w-6 h-6 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-display font-semibold text-lg">{section.name}</h3>
-                      <p className="text-gray-600">{section.duration} minutes • {section.description}</p>
-                    </div>
-                    <div className={`w-6 h-6 rounded-full border-2 ${
-                      selectedSections.includes(section.id)
-                        ? 'bg-blue-500 border-blue-500'
-                        : 'border-gray-300'
-                    }`}>
-                      {selectedSections.includes(section.id) && (
-                        <CheckCircle className="w-6 h-6 text-white" />
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-
-            <div className="flex justify-between">
-              <Button
-                variant="outline"
-                onClick={() => setCurrentStep("intro")}
-              >
-                Back
-              </Button>
-              
-              <Button
-                onClick={startTest}
-                disabled={selectedSections.length === 0}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
-              >
-                Start Selected Sections
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </div>
-          </div>
-        </div>
-        <Footer />
-      </motion.div>
-    );
-  }
 
   if (currentStep === "test") {
     const currentSectionData = toeflSections.find(s => s.id === currentSection);
@@ -405,7 +360,14 @@ export default function MockToefl() {
               </div>
               <div>
                 <h2 className="font-display font-semibold">{currentSectionData?.name}</h2>
-                <p className="text-sm text-gray-300">Question {currentQuestion + 1} of {sectionQuestions.length}</p>
+                <p className="text-sm text-gray-300">
+                  Question {currentQuestion + 1} of {sectionQuestions.length}
+                  {selectedSections.length > 1 && (
+                    <span className="ml-2">
+                      • Section {selectedSections.findIndex(s => s === currentSection) + 1} of {selectedSections.length}
+                    </span>
+                  )}
+                </p>
               </div>
             </div>
             
@@ -580,12 +542,37 @@ export default function MockToefl() {
                   if (currentQuestion < sectionQuestions.length - 1) {
                     setCurrentQuestion(currentQuestion + 1);
                   } else {
-                    setCurrentStep("results");
+                    // Check if there are more sections to complete
+                    const currentSectionIndex = selectedSections.findIndex(s => s === currentSection);
+                    if (currentSectionIndex < selectedSections.length - 1) {
+                      // Move to next section
+                      const nextSection = selectedSections[currentSectionIndex + 1];
+                      setCurrentSection(nextSection);
+                      setCurrentQuestion(0);
+                      const section = toeflSections.find(s => s.id === nextSection);
+                      setTimeRemaining(section ? section.duration * 60 : 3600);
+                    } else {
+                      // All sections completed
+                      setCurrentStep("results");
+                    }
                   }
                 }}
                 className="bg-blue-600 hover:bg-blue-700 text-white"
               >
-                {currentQuestion < sectionQuestions.length - 1 ? 'Next Question' : 'Finish Section'}
+                {(() => {
+                  if (currentQuestion < sectionQuestions.length - 1) {
+                    return 'Next Question';
+                  } else {
+                    const currentSectionIndex = selectedSections.findIndex(s => s === currentSection);
+                    if (currentSectionIndex < selectedSections.length - 1) {
+                      const nextSection = selectedSections[currentSectionIndex + 1];
+                      const nextSectionData = toeflSections.find(s => s.id === nextSection);
+                      return `Next: ${nextSectionData?.name}`;
+                    } else {
+                      return 'Finish Test';
+                    }
+                  }
+                })()}
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </div>
