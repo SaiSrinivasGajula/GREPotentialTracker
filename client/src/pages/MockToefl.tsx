@@ -512,6 +512,151 @@ export default function MockToefl() {
   const [isTestActive, setIsTestActive] = useState(false);
   const [showReviewPanel, setShowReviewPanel] = useState(false);
 
+  // Function to generate and download detailed report
+  const generateDetailedReport = () => {
+    const sectionResults = selectedSections.map(sectionId => {
+      if (sectionId === "reading") {
+        let correctAnswers = 0;
+        const totalQuestions = readingPassages.reduce((total, passage) => total + passage.questions.length, 0);
+        
+        readingPassages.forEach(passage => {
+          passage.questions.forEach(question => {
+            if (answers[question.id] === question.correctAnswer) {
+              correctAnswers++;
+            }
+          });
+        });
+        
+        return {
+          section: sectionId,
+          correct: correctAnswers,
+          total: totalQuestions,
+          score: calculateTOEFLReadingScore(correctAnswers, totalQuestions)
+        };
+      } else {
+        return { section: sectionId, correct: 0, total: 10, score: 0 };
+      }
+    });
+
+    const totalScore = sectionResults.reduce((sum, result) => sum + result.score, 0);
+
+    // Create HTML content for the report
+    const htmlContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>TOEFL Practice Test Report</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 40px; color: #333; }
+          .header { text-align: center; border-bottom: 2px solid #059669; padding-bottom: 20px; margin-bottom: 30px; }
+          .score-summary { background: #f0fdf4; padding: 20px; border-radius: 8px; margin: 20px 0; }
+          .section-results { margin: 20px 0; }
+          .section { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 15px; margin: 10px 0; }
+          .score { font-size: 24px; font-weight: bold; color: #059669; }
+          table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+          th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+          th { background-color: #f9fafb; font-weight: bold; }
+          .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #6b7280; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>TOEFL Practice Test Report</h1>
+          <p>Generated on ${new Date().toLocaleDateString()}</p>
+        </div>
+
+        <div class="score-summary">
+          <h2>Overall Score Summary</h2>
+          <div class="score">Total Score: ${totalScore}/120</div>
+          <p>This score is based on the sections you completed in this practice test.</p>
+        </div>
+
+        <div class="section-results">
+          <h2>Section Performance</h2>
+          ${sectionResults.map(result => {
+            const sectionName = result.section.charAt(0).toUpperCase() + result.section.slice(1);
+            const percentage = result.total > 0 ? Math.round((result.correct / result.total) * 100) : 0;
+            
+            return `
+              <div class="section">
+                <h3>${sectionName} Section</h3>
+                <p><strong>Score:</strong> ${result.score}/30</p>
+                <p><strong>Accuracy:</strong> ${result.correct}/${result.total} questions correct (${percentage}%)</p>
+                ${result.section === 'reading' ? '<p><em>Scored using Cambridge Database TOEFL iBT formula</em></p>' : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${selectedSections.includes("reading") ? `
+          <div class="section-results">
+            <h2>Reading Section Analysis</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Passage</th>
+                  <th>Questions Correct</th>
+                  <th>Accuracy</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${readingPassages.map((passage, index) => {
+                  const passageCorrect = passage.questions.filter(q => answers[q.id] === q.correctAnswer).length;
+                  const passagePercentage = Math.round((passageCorrect / passage.questions.length) * 100);
+                  
+                  return `
+                    <tr>
+                      <td>Passage ${index + 1}: ${passage.title}</td>
+                      <td>${passageCorrect}/${passage.questions.length}</td>
+                      <td>${passagePercentage}%</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : ''}
+
+        <div class="section-results">
+          <h2>Recommendations</h2>
+          <div class="section">
+            <h3>Study Focus Areas</h3>
+            <ul>
+              ${sectionResults.map(result => {
+                const percentage = result.total > 0 ? Math.round((result.correct / result.total) * 100) : 0;
+                if (percentage < 70) {
+                  return `<li><strong>${result.section.charAt(0).toUpperCase() + result.section.slice(1)}:</strong> Focus on improving accuracy (current: ${percentage}%)</li>`;
+                }
+                return '';
+              }).filter(Boolean).join('')}
+              <li><strong>Overall:</strong> Practice all four TOEFL sections for comprehensive preparation</li>
+              <li><strong>Time Management:</strong> Work on completing questions within the allotted time</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer">
+          <p><strong>Foreign Jaoo TOEFL Practice Test Report</strong></p>
+          <p>This report is based on your practice test performance. Actual TOEFL scores may vary.</p>
+          <p>For comprehensive TOEFL preparation, contact us at info@foreignjaoo.com</p>
+        </div>
+      </body>
+      </html>
+    `;
+
+    // Create and download the report
+    const blob = new Blob([htmlContent], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `TOEFL_Practice_Report_${new Date().toISOString().split('T')[0]}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isTestActive && timeRemaining > 0) {
@@ -1730,7 +1875,10 @@ export default function MockToefl() {
                   Try Again
                 </Button>
                 
-                <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+                <Button 
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  onClick={() => generateDetailedReport()}
+                >
                   Download Detailed Report
                 </Button>
               </div>
