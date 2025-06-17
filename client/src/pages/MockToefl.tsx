@@ -499,7 +499,7 @@ Summarize the points made in the lecture, explaining how they cast doubt on the 
 ];
 
 export default function MockToefl() {
-  const [currentStep, setCurrentStep] = useState<"intro" | "instructions" | "test" | "review" | "leadForm" | "leadFormDetails" | "leadFormMinimal" | "results">("leadForm");
+  const [currentStep, setCurrentStep] = useState<"intro" | "instructions" | "test" | "review" | "leadForm" | "leadFormDetails" | "leadFormMinimal" | "results">("intro");
   const [selectedSections, setSelectedSections] = useState<string[]>([]);
   const [currentSection, setCurrentSection] = useState<string>("");
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -509,6 +509,22 @@ export default function MockToefl() {
   const [timeRemaining, setTimeRemaining] = useState(0);
   const [isTestActive, setIsTestActive] = useState(false);
   const [showReviewPanel, setShowReviewPanel] = useState(false);
+  
+  // Move all hook calls to top level to avoid hooks order issues
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [detailedFormData, setDetailedFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    education: "",
+    consent: false
+  });
+  const [minimalFormData, setMinimalFormData] = useState({
+    name: "",
+    email: "",
+    consent: false
+  });
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -1532,16 +1548,6 @@ export default function MockToefl() {
   }
 
   if (currentStep === "leadFormDetails") {
-    const { toast } = useToast();
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [formData, setFormData] = useState({
-      name: "",
-      email: "",
-      phone: "",
-      education: "",
-      consent: false
-    });
-
     const onSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       setIsSubmitting(true);
@@ -1590,11 +1596,11 @@ export default function MockToefl() {
 
         // Create lead data with TOEFL scores
         const leadData = {
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          education: formData.education,
-          consent: formData.consent,
+          name: detailedFormData.name,
+          email: detailedFormData.email,
+          phone: detailedFormData.phone,
+          education: detailedFormData.education,
+          consent: detailedFormData.consent,
           answers: answers,
           quantScore: sectionResults.find(r => r.section === "reading")?.score || 0,
           verbalScore: 0,
@@ -1659,8 +1665,8 @@ export default function MockToefl() {
                       <Input 
                         type="text"
                         placeholder="Enter your full name"
-                        value={formData.name}
-                        onChange={(e) => setFormData({...formData, name: e.target.value})}
+                        value={detailedFormData.name}
+                        onChange={(e) => setDetailedFormData({...detailedFormData, name: e.target.value})}
                         required
                       />
                     </div>
@@ -1673,8 +1679,8 @@ export default function MockToefl() {
                       <Input 
                         type="email"
                         placeholder="your.email@example.com"
-                        value={formData.email}
-                        onChange={(e) => setFormData({...formData, email: e.target.value})}
+                        value={detailedFormData.email}
+                        onChange={(e) => setDetailedFormData({...detailedFormData, email: e.target.value})}
                         required
                       />
                     </div>
@@ -1689,8 +1695,8 @@ export default function MockToefl() {
                       <Input 
                         type="tel"
                         placeholder="+1 (555) 123-4567"
-                        value={formData.phone}
-                        onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                        value={detailedFormData.phone}
+                        onChange={(e) => setDetailedFormData({...detailedFormData, phone: e.target.value})}
                       />
                     </div>
 
