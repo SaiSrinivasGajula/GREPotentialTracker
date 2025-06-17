@@ -499,7 +499,7 @@ Summarize the points made in the lecture, explaining how they cast doubt on the 
 ];
 
 export default function MockToefl() {
-  const [currentStep, setCurrentStep] = useState<"intro" | "instructions" | "test" | "review" | "leadForm" | "leadFormDetails" | "results">("intro");
+  const [currentStep, setCurrentStep] = useState<"intro" | "instructions" | "test" | "review" | "leadForm" | "leadFormDetails" | "leadFormMinimal" | "results">("intro");
   const [selectedSections, setSelectedSections] = useState<string[]>([]);
   const [currentSection, setCurrentSection] = useState<string>("");
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -1509,7 +1509,7 @@ export default function MockToefl() {
                     <Button
                       variant="outline"
                       size="lg"
-                      onClick={() => setCurrentStep("results")}
+                      onClick={() => setCurrentStep("leadFormMinimal")}
                       className="px-8 py-4"
                     >
                       No Thanks, Just Show Results
@@ -1528,24 +1528,16 @@ export default function MockToefl() {
   if (currentStep === "leadFormDetails") {
     const { toast } = useToast();
     const [isSubmitting, setIsSubmitting] = useState(false);
-    
-    const form = useForm<LeadFormData>({
-      resolver: zodResolver(leadFormSchema),
-      defaultValues: {
-        name: "",
-        email: "",
-        phone: "",
-        education: "",
-        targetUniversity: "",
-        intakeYear: "",
-        testType: "TOEFL",
-        currentEnglishLevel: "",
-        studyAbroad: true,
-        marketingConsent: false
-      }
+    const [formData, setFormData] = useState({
+      name: "",
+      email: "",
+      phone: "",
+      education: "",
+      consent: false
     });
 
-    const onSubmit = async (data: LeadFormData) => {
+    const onSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
       setIsSubmitting(true);
       try {
         // Calculate TOEFL scores for lead data
@@ -1592,22 +1584,24 @@ export default function MockToefl() {
 
         // Create lead data with TOEFL scores
         const leadData = {
-          ...data,
-          testScores: JSON.stringify({
-            toefl: {
-              sections: sectionResults,
-              total: totalScore,
-              completedSections: selectedSections,
-              testDate: new Date().toISOString()
-            }
-          })
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          education: formData.education,
+          consent: formData.consent,
+          answers: answers,
+          quantScore: sectionResults.find(r => r.section === "reading")?.score || 0,
+          verbalScore: 0,
+          totalScore: totalScore
         };
 
-        await apiRequest("/api/leads", {
+        const response = await fetch("/api/leads", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(leadData)
         });
+
+        if (!response.ok) throw new Error("Failed to submit");
 
         toast({
           title: "Success!",
@@ -1652,198 +1646,120 @@ export default function MockToefl() {
 
             <Card className="p-8">
               <CardContent>
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-2">
-                              <span>Full Name</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input placeholder="Enter your full name" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-2">
-                              <Mail className="w-4 h-4" />
-                              <span>Email Address</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input type="email" placeholder="your.email@example.com" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
+                <form onSubmit={onSubmit} className="space-y-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Full Name *</label>
+                      <Input 
+                        type="text"
+                        placeholder="Enter your full name"
+                        value={formData.name}
+                        onChange={(e) => setFormData({...formData, name: e.target.value})}
+                        required
                       />
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <FormField
-                        control={form.control}
-                        name="phone"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-2">
-                              <Phone className="w-4 h-4" />
-                              <span>Phone Number</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input placeholder="+1 (555) 123-4567" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <Mail className="w-4 h-4" />
+                        Email Address *
+                      </label>
+                      <Input 
+                        type="email"
+                        placeholder="your.email@example.com"
+                        value={formData.email}
+                        onChange={(e) => setFormData({...formData, email: e.target.value})}
+                        required
                       />
+                    </div>
+                  </div>
 
-                      <FormField
-                        control={form.control}
-                        name="education"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Current Education Level</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select your education level" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="high-school">High School</SelectItem>
-                                <SelectItem value="undergraduate">Undergraduate</SelectItem>
-                                <SelectItem value="graduate">Graduate</SelectItem>
-                                <SelectItem value="postgraduate">Postgraduate</SelectItem>
-                                <SelectItem value="professional">Professional</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-medium mb-2">
+                        <Phone className="w-4 h-4" />
+                        Phone Number
+                      </label>
+                      <Input 
+                        type="tel"
+                        placeholder="+1 (555) 123-4567"
+                        value={formData.phone}
+                        onChange={(e) => setFormData({...formData, phone: e.target.value})}
                       />
                     </div>
 
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <FormField
-                        control={form.control}
-                        name="targetUniversity"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-2">
-                              <Globe className="w-4 h-4" />
-                              <span>Target University/Country</span>
-                            </FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g., Harvard University, USA" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={form.control}
-                        name="intakeYear"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Intended Intake Year</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select intake year" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="2025">2025</SelectItem>
-                                <SelectItem value="2026">2026</SelectItem>
-                                <SelectItem value="2027">2027</SelectItem>
-                                <SelectItem value="2028">2028</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Education Level</label>
+                      <select 
+                        className="w-full p-2 border border-gray-300 rounded-md"
+                        value={formData.education}
+                        onChange={(e) => setFormData({...formData, education: e.target.value})}
+                      >
+                        <option value="">Select your education level</option>
+                        <option value="high-school">High School</option>
+                        <option value="undergraduate">Undergraduate</option>
+                        <option value="graduate">Graduate</option>
+                        <option value="postgraduate">Postgraduate</option>
+                        <option value="professional">Professional</option>
+                      </select>
                     </div>
+                  </div>
 
-                    <FormField
-                      control={form.control}
-                      name="currentEnglishLevel"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Current English Proficiency Level</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select your current level" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="beginner">Beginner</SelectItem>
-                              <SelectItem value="intermediate">Intermediate</SelectItem>
-                              <SelectItem value="upper-intermediate">Upper Intermediate</SelectItem>
-                              <SelectItem value="advanced">Advanced</SelectItem>
-                              <SelectItem value="native">Native/Near Native</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
+                  <div className="flex items-start space-x-3">
+                    <input
+                      type="checkbox"
+                      checked={formData.consent}
+                      onChange={(e) => setFormData({...formData, consent: e.target.checked})}
+                      className="mt-1"
+                      required
                     />
+                    <label className="text-sm">
+                      I agree to receive study abroad guidance and practice test materials via email *
+                    </label>
+                  </div>
 
-                    <div className="bg-blue-50 p-6 rounded-lg">
-                      <h3 className="font-semibold text-lg mb-3 text-blue-900">What You'll Receive:</h3>
-                      <ul className="space-y-2 text-blue-800">
-                        <li className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4" />
-                          Detailed TOEFL score analysis with Cambridge DB scaling
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4" />
-                          Personalized study plan based on your performance
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4" />
-                          Access to 5+ additional practice tests
-                        </li>
-                        <li className="flex items-center gap-2">
-                          <CheckCircle className="w-4 h-4" />
-                          University application guidance
-                        </li>
-                      </ul>
-                    </div>
+                  <div className="bg-blue-50 p-6 rounded-lg">
+                    <h3 className="font-semibold text-lg mb-3 text-blue-900">What You'll Receive:</h3>
+                    <ul className="space-y-2 text-blue-800">
+                      <li className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4" />
+                        Detailed TOEFL score analysis with Cambridge DB scaling
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4" />
+                        Personalized study plan based on your performance
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4" />
+                        Access to 5+ additional practice tests
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4" />
+                        University application guidance
+                      </li>
+                    </ul>
+                  </div>
 
-                    <div className="flex flex-col sm:flex-row gap-4 pt-6">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setCurrentStep("leadForm")}
-                        className="flex-1"
-                      >
-                        Back
-                      </Button>
-                      
-                      <Button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
-                      >
-                        {isSubmitting ? "Sending..." : "Get My Results"}
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </Button>
-                    </div>
-                  </form>
-                </Form>
+                  <div className="flex flex-col sm:flex-row gap-4 pt-6">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setCurrentStep("leadForm")}
+                      className="flex-1"
+                    >
+                      Back
+                    </Button>
+                    
+                    <Button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+                    >
+                      {isSubmitting ? "Sending..." : "Get My Results"}
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+                </form>
               </CardContent>
             </Card>
           </div>
