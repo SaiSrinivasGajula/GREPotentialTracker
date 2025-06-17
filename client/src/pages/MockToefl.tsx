@@ -772,13 +772,13 @@ export default function MockToefl() {
         className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50"
       >
         <Header />
-        <div className="container mx-auto px-4 py-16">
-          <div className="text-center mb-16">
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center mb-8">
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-medium mb-6"
+              className="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-3 py-1.5 rounded-full text-sm font-medium mb-4"
             >
               <Clock className="w-4 h-4" />
               Updated TOEFL Format
@@ -788,7 +788,7 @@ export default function MockToefl() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="font-display text-5xl md:text-6xl font-bold text-gray-900 mb-6"
+              className="font-display text-4xl md:text-5xl font-bold text-gray-900 mb-4"
             >
               TOEFL iBT
               <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
@@ -800,13 +800,13 @@ export default function MockToefl() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="text-xl text-gray-600 max-w-3xl mx-auto mb-12"
+              className="text-lg text-gray-600 max-w-2xl mx-auto mb-6"
             >
               Choose a specific section to practice or take the complete test to assess your TOEFL readiness.
             </motion.p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8 mb-12 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6 mb-8 max-w-4xl mx-auto">
             {toeflSections.map((section, index) => (
               <motion.div
                 key={section.id}
@@ -820,17 +820,19 @@ export default function MockToefl() {
                   startTest();
                 }}
               >
-                <Card className="p-6 border-2 border-gray-200 hover:border-blue-400 hover:shadow-lg transition-all duration-300">
+                <Card className="p-4 border-2 border-gray-200 hover:border-blue-400 card-hover"
+                      data-button="true">
                   <CardContent className="text-center p-0">
-                    <div className={`w-16 h-16 bg-gradient-to-r ${section.color} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
-                      <section.icon className="w-8 h-8 text-white" />
+                    <div className={`w-12 h-12 bg-gradient-to-r ${section.color} rounded-xl flex items-center justify-center mx-auto mb-3`}>
+                      <section.icon className="w-6 h-6 text-white" />
                     </div>
-                    <h3 className="font-display font-semibold text-xl mb-2">{section.name}</h3>
-                    <p className="text-blue-600 font-medium text-lg mb-2">{section.duration} minutes</p>
-                    <p className="text-gray-600 text-sm mb-4">{section.description}</p>
+                    <h3 className="font-display font-semibold text-lg mb-1">{section.name}</h3>
+                    <p className="text-blue-600 font-medium text-base mb-1">{section.duration} minutes</p>
+                    <p className="text-gray-600 text-xs mb-3 leading-tight">{section.description}</p>
                     <Button 
                       size="sm" 
-                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                      className="bg-blue-600 hover:bg-blue-700 text-white w-full transform transition-all duration-200 hover:scale-105 active:scale-95"
+                      data-button="true"
                     >
                       Practice {section.name}
                     </Button>
@@ -845,23 +847,24 @@ export default function MockToefl() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              className="bg-white rounded-xl border-2 border-gray-200 p-8 max-w-md mx-auto mb-8"
+              className="bg-white rounded-xl border-2 border-gray-200 p-6 max-w-sm mx-auto mb-6"
             >
-              <div className="w-20 h-20 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-10 h-10 text-white" />
+              <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                <CheckCircle className="w-8 h-8 text-white" />
               </div>
-              <h3 className="font-display font-semibold text-xl mb-2">Complete Practice Test</h3>
-              <p className="text-gray-600 text-sm mb-6">Take all four sections in one session for full TOEFL experience</p>
+              <h3 className="font-display font-semibold text-lg mb-2">Complete Practice Test</h3>
+              <p className="text-gray-600 text-sm mb-4">Take all four sections in one session for full TOEFL experience</p>
               <Button
                 size="lg"
                 onClick={() => {
                   setSelectedSections(["reading", "listening", "speaking", "writing"]);
                   startTest();
                 }}
-                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-3 text-lg w-full"
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2.5 text-base w-full transform transition-all duration-200 hover:scale-105 active:scale-95"
+                data-button="true"
               >
                 Start Full Test
-                <ArrowRight className="w-5 h-5 ml-2" />
+                <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </motion.div>
           </div>
