@@ -499,7 +499,7 @@ Summarize the points made in the lecture, explaining how they cast doubt on the 
 ];
 
 export default function MockToefl() {
-  const [currentStep, setCurrentStep] = useState<"intro" | "instructions" | "test" | "review" | "leadForm" | "leadFormDetails" | "leadFormMinimal" | "results">("intro");
+  const [currentStep, setCurrentStep] = useState<"intro" | "instructions" | "test" | "review" | "leadForm" | "leadFormDetails" | "leadFormMinimal" | "results">("leadForm");
   const [selectedSections, setSelectedSections] = useState<string[]>([]);
   const [currentSection, setCurrentSection] = useState<string>("");
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -1499,7 +1499,10 @@ export default function MockToefl() {
                   <div className="flex flex-col sm:flex-row gap-4 justify-center">
                     <Button
                       size="lg"
-                      onClick={() => setCurrentStep("leadFormDetails")}
+                      onClick={() => {
+                        console.log("Clicked Yes, Send My Results");
+                        setCurrentStep("leadFormDetails");
+                      }}
                       className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4"
                     >
                       Yes, Send My Results & More Tests
@@ -1509,7 +1512,10 @@ export default function MockToefl() {
                     <Button
                       variant="outline"
                       size="lg"
-                      onClick={() => setCurrentStep("leadFormMinimal")}
+                      onClick={() => {
+                        console.log("Clicked No Thanks");
+                        setCurrentStep("leadFormMinimal");
+                      }}
                       className="px-8 py-4"
                     >
                       No Thanks, Just Show Results
