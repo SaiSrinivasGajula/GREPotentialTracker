@@ -25,6 +25,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         quantScore: validatedData.quantScore || 0,
         verbalScore: validatedData.verbalScore || 0,
         totalScore: validatedData.totalScore || 0,
+        testType: validatedData.testType || "GRE",
         createdAt: new Date().toISOString(),
       };
 

@@ -53,6 +53,7 @@ export const leadFormSchema = z.object({
   quantScore: z.number().optional(),
   verbalScore: z.number().optional(),
   totalScore: z.number().optional(),
+  testType: z.string().optional(),
 });
 
 export type LeadFormData = z.infer<typeof leadFormSchema>;
