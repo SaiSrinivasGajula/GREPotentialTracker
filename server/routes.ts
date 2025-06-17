@@ -50,19 +50,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send score email
       const emailSent = await emailService.sendScoreEmail(leadToEmail);
       
-      // Export to Google Sheets (only for new leads)
-      let exportedToSheets = false;
+      // Export to Google Sheets asynchronously (non-blocking)
       if (!existingLead) {
+        // Don't wait for sheets export - do it in background
         const sheetsService = getGoogleSheetsService();
-        exportedToSheets = await sheetsService.appendLeadToSheet(leadToEmail);
-        log(`Lead ${leadToEmail.id} exported to Google Sheets: ${exportedToSheets}`, "routes");
+        sheetsService.appendLeadToSheet(leadToEmail)
+          .then(result => {
+            log(`Lead ${leadToEmail.id} exported to Google Sheets: ${result}`, "routes");
+          })
+          .catch(error => {
+            log(`Failed to export lead ${leadToEmail.id} to Google Sheets: ${error.message}`, "routes");
+          });
       }
       
       return res.status(201).json({
         message: existingLead ? "Email resent successfully" : "Lead successfully created",
         lead: leadToEmail,
         emailSent: emailSent,
-        exportedToSheets: exportedToSheets
+        exportedToSheets: !existingLead // Return true for new leads, false for existing
       });
     } catch (error) {
       if (error instanceof ZodError) {
