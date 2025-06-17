@@ -23,7 +23,16 @@ interface Question {
   type: "reading" | "listening" | "speaking" | "writing";
   content: string;
   options?: string[];
+  correctAnswer?: string;
   timeLimit?: number;
+  passageId?: number;
+}
+
+interface ReadingPassage {
+  id: number;
+  title: string;
+  content: string;
+  questions: Question[];
 }
 
 const toeflSections: TOEFLSection[] = [
@@ -61,23 +70,334 @@ const toeflSections: TOEFLSection[] = [
   }
 ];
 
-const sampleQuestions: Question[] = [
+// TOEFL Reading Scoring Formula based on Cambridge DB
+const calculateTOEFLReadingScore = (correctAnswers: number, totalQuestions: number = 20): number => {
+  // Raw score to scaled score conversion table (0-30 scale)
+  const scoreTable: { [key: number]: number } = {
+    20: 30, 19: 29, 18: 27, 17: 25, 16: 23, 15: 21, 14: 19, 13: 17,
+    12: 16, 11: 14, 10: 12, 9: 10, 8: 8, 7: 7, 6: 5, 5: 4, 4: 3, 3: 2, 2: 1, 1: 0, 0: 0
+  };
+  return scoreTable[correctAnswers] || 0;
+};
+
+const readingPassages: ReadingPassage[] = [
   {
     id: 1,
-    section: "reading",
-    type: "reading",
-    content: `Arctic terns are remarkable seabirds that undertake one of the longest migrations in the animal kingdom. These birds travel approximately 44,000 miles annually, flying from their Arctic breeding grounds to Antarctic waters and back again.
+    title: "The Rise of Sustainable Architecture",
+    content: `Sustainable architecture, also known as green building or eco-friendly design, has emerged as a critical response to the environmental challenges facing our planet. This architectural philosophy emphasizes the creation of structures that minimize their environmental impact while maximizing efficiency and occupant comfort. The movement gained significant momentum in the late 20th century as awareness of climate change and resource depletion grew among architects, engineers, and the general public.
 
-The migration strategy of Arctic terns is particularly fascinating because it follows a complex route that takes advantage of prevailing wind patterns and ocean currents. Rather than flying in a straight line, these birds follow an S-shaped path across the Atlantic Ocean.
+The fundamental principles of sustainable architecture revolve around energy efficiency, water conservation, and the use of environmentally responsible materials. Buildings designed with these principles in mind typically incorporate features such as solar panels, green roofs, natural ventilation systems, and high-performance insulation. These elements work together to reduce the building's carbon footprint and operational costs over its lifetime.
 
-According to the passage, Arctic terns follow an S-shaped migration route primarily because:`,
-    options: [
-      "It allows them to avoid predators during their journey",
-      "It takes advantage of favorable wind patterns and ocean currents", 
-      "It provides access to more abundant food sources along the way",
-      "It reduces the total distance they need to travel each year"
+One of the most significant advantages of sustainable architecture is its potential for energy savings. Traditional buildings consume approximately 40% of global energy production, making them substantial contributors to greenhouse gas emissions. By contrast, sustainable buildings can reduce energy consumption by 30-50% compared to conventional structures. This reduction is achieved through passive design strategies that harness natural resources like sunlight and wind, as well as active systems that generate renewable energy on-site.
+
+Water conservation is another crucial aspect of sustainable design. Green buildings often incorporate rainwater harvesting systems, greywater recycling, and low-flow fixtures to minimize water usage. These features are particularly important in regions facing water scarcity, where traditional building practices can strain local water resources. Additionally, sustainable buildings frequently include landscaping with native plants that require minimal irrigation, further reducing water consumption.
+
+The selection of building materials plays a vital role in sustainable architecture. Architects and builders increasingly choose materials that are locally sourced, recyclable, and produced with minimal environmental impact. Examples include bamboo, reclaimed wood, recycled steel, and low-VOC (volatile organic compound) paints and finishes. These materials not only reduce the building's environmental footprint but also contribute to healthier indoor air quality for occupants.
+
+Despite its many benefits, sustainable architecture faces several challenges in widespread adoption. The initial construction costs are often higher than traditional building methods, which can deter developers and property owners. However, these upfront investments typically pay for themselves through reduced operating costs over the building's lifetime. Additionally, the lack of standardized green building practices and certification processes in some regions can create confusion and inconsistency in the market.`,
+    questions: [
+      {
+        id: 1,
+        section: "reading",
+        type: "reading",
+        content: "According to the passage, what is the primary goal of sustainable architecture?",
+        options: [
+          "To reduce construction costs",
+          "To minimize environmental impact while maximizing efficiency",
+          "To use only natural building materials",
+          "To eliminate the need for heating and cooling systems"
+        ],
+        correctAnswer: "To minimize environmental impact while maximizing efficiency",
+        passageId: 1
+      },
+      {
+        id: 2,
+        section: "reading",
+        type: "reading",
+        content: "The word 'substantial' in paragraph 3 is closest in meaning to:",
+        options: [
+          "Minor",
+          "Significant",
+          "Temporary",
+          "Theoretical"
+        ],
+        correctAnswer: "Significant",
+        passageId: 1
+      },
+      {
+        id: 3,
+        section: "reading",
+        type: "reading",
+        content: "According to the passage, traditional buildings consume what percentage of global energy production?",
+        options: [
+          "30%",
+          "40%",
+          "50%",
+          "60%"
+        ],
+        correctAnswer: "40%",
+        passageId: 1
+      },
+      {
+        id: 4,
+        section: "reading",
+        type: "reading",
+        content: "Which of the following is NOT mentioned as a water conservation feature in sustainable buildings?",
+        options: [
+          "Rainwater harvesting systems",
+          "Greywater recycling",
+          "Low-flow fixtures",
+          "Underground water storage tanks"
+        ],
+        correctAnswer: "Underground water storage tanks",
+        passageId: 1
+      },
+      {
+        id: 5,
+        section: "reading",
+        type: "reading",
+        content: "What can be inferred about the cost of sustainable buildings?",
+        options: [
+          "They are always more expensive than traditional buildings",
+          "They have higher initial costs but lower operating costs",
+          "They are cheaper to build but more expensive to maintain",
+          "Their costs are identical to traditional buildings"
+        ],
+        correctAnswer: "They have higher initial costs but lower operating costs",
+        passageId: 1
+      },
+      {
+        id: 6,
+        section: "reading",
+        type: "reading",
+        content: "The passage suggests that sustainable architecture gained momentum primarily due to:",
+        options: [
+          "Government regulations",
+          "Advances in technology",
+          "Growing awareness of environmental challenges",
+          "Reduced construction costs"
+        ],
+        correctAnswer: "Growing awareness of environmental challenges",
+        passageId: 1
+      },
+      {
+        id: 7,
+        section: "reading",
+        type: "reading",
+        content: "According to the passage, sustainable buildings can reduce energy consumption by:",
+        options: [
+          "20-30%",
+          "30-50%",
+          "50-70%",
+          "70-90%"
+        ],
+        correctAnswer: "30-50%",
+        passageId: 1
+      },
+      {
+        id: 8,
+        section: "reading",
+        type: "reading",
+        content: "Which of the following materials is NOT specifically mentioned as an example of sustainable building materials?",
+        options: [
+          "Bamboo",
+          "Reclaimed wood",
+          "Concrete",
+          "Recycled steel"
+        ],
+        correctAnswer: "Concrete",
+        passageId: 1
+      },
+      {
+        id: 9,
+        section: "reading",
+        type: "reading",
+        content: "The passage indicates that one challenge facing sustainable architecture is:",
+        options: [
+          "Lack of available materials",
+          "Insufficient trained architects",
+          "Higher initial construction costs",
+          "Poor building performance"
+        ],
+        correctAnswer: "Higher initial construction costs",
+        passageId: 1
+      },
+      {
+        id: 10,
+        section: "reading",
+        type: "reading",
+        content: "What does the passage suggest about native plants in sustainable landscaping?",
+        options: [
+          "They are more expensive than non-native plants",
+          "They require minimal irrigation",
+          "They grow faster than other plants",
+          "They are only suitable for certain climates"
+        ],
+        correctAnswer: "They require minimal irrigation",
+        passageId: 1
+      }
     ]
   },
+  {
+    id: 2,
+    title: "The Evolution of Communication Technology",
+    content: `The history of human communication technology represents one of the most remarkable progressions in our species' development. From the earliest cave paintings to today's instant global connectivity, each advancement has fundamentally transformed how we share information, maintain relationships, and organize society. This evolution has not only changed the speed and reach of communication but has also altered the very nature of human interaction and social structure.
+
+The earliest forms of long-distance communication relied on visual and auditory signals. Ancient civilizations developed sophisticated systems using smoke signals, drum beats, and beacon fires to transmit messages across vast distances. The Persian Empire, for example, established a network of fire beacons that could relay messages across their territory in a matter of hours—a remarkable achievement for its time. These early systems, while limited in the complexity of messages they could convey, laid the groundwork for more advanced communication networks.
+
+The invention of writing systems marked a revolutionary leap in communication technology. The development of alphabets and writing materials allowed for the preservation and transmission of complex ideas across both space and time. The establishment of postal systems, beginning with the Persian Royal Road and later refined by the Roman Empire, created the first reliable networks for long-distance written communication. These systems enabled the growth of trade, governance, and cultural exchange on an unprecedented scale.
+
+The printing press, invented by Johannes Gutenberg in the 15th century, democratized information distribution and accelerated the spread of knowledge. This technology made books and written materials accessible to a broader population, contributing to increased literacy rates and the rapid dissemination of ideas during the Renaissance and Reformation periods. The printing press not only revolutionized education but also played a crucial role in the development of science, philosophy, and democratic ideals.
+
+The 19th and 20th centuries witnessed an explosion of communication innovations. The telegraph, invented by Samuel Morse, enabled near-instantaneous long-distance communication using electrical signals. This was followed by Alexander Graham Bell's telephone, which added the human voice to electronic communication. Radio technology extended communication to the masses, allowing for the broadcast of news, entertainment, and educational content to large audiences simultaneously.
+
+The digital revolution of the late 20th century fundamentally transformed communication once again. The development of the internet created a global network that connected billions of people, enabling instant communication, information sharing, and collaboration across continents. Email, instant messaging, and social media platforms have made communication more accessible, immediate, and multifaceted than ever before. Mobile technology has further enhanced this connectivity, allowing people to communicate from virtually anywhere at any time.`,
+    questions: [
+      {
+        id: 11,
+        section: "reading",
+        type: "reading",
+        content: "What is the main topic of the passage?",
+        options: [
+          "The invention of the printing press",
+          "The development of the internet",
+          "The evolution of human communication technology",
+          "Ancient communication methods"
+        ],
+        correctAnswer: "The evolution of human communication technology",
+        passageId: 2
+      },
+      {
+        id: 12,
+        section: "reading",
+        type: "reading",
+        content: "According to the passage, what was significant about the Persian Empire's communication system?",
+        options: [
+          "It used written messages exclusively",
+          "It could relay messages across their territory in hours",
+          "It was the first to use smoke signals",
+          "It connected all major cities"
+        ],
+        correctAnswer: "It could relay messages across their territory in hours",
+        passageId: 2
+      },
+      {
+        id: 13,
+        section: "reading",
+        type: "reading",
+        content: "The word 'democratized' in paragraph 4 most nearly means:",
+        options: [
+          "Made political",
+          "Made accessible to everyone",
+          "Made expensive",
+          "Made complicated"
+        ],
+        correctAnswer: "Made accessible to everyone",
+        passageId: 2
+      },
+      {
+        id: 14,
+        section: "reading",
+        type: "reading",
+        content: "Which invention is credited with adding the human voice to electronic communication?",
+        options: [
+          "The telegraph",
+          "The radio",
+          "The telephone",
+          "The printing press"
+        ],
+        correctAnswer: "The telephone",
+        passageId: 2
+      },
+      {
+        id: 15,
+        section: "reading",
+        type: "reading",
+        content: "According to the passage, what role did the printing press play in society?",
+        options: [
+          "It only affected religious institutions",
+          "It contributed to increased literacy and spread of ideas",
+          "It was primarily used for government documents",
+          "It replaced all other forms of communication"
+        ],
+        correctAnswer: "It contributed to increased literacy and spread of ideas",
+        passageId: 2
+      },
+      {
+        id: 16,
+        section: "reading",
+        type: "reading",
+        content: "The passage suggests that early visual and auditory communication systems:",
+        options: [
+          "Were more effective than modern systems",
+          "Could only transmit simple messages",
+          "Were limited in message complexity but laid groundwork for advanced networks",
+          "Were used only by military forces"
+        ],
+        correctAnswer: "Were limited in message complexity but laid groundwork for advanced networks",
+        passageId: 2
+      },
+      {
+        id: 17,
+        section: "reading",
+        type: "reading",
+        content: "What can be inferred about the impact of writing systems?",
+        options: [
+          "They were immediately adopted by all civilizations",
+          "They only affected trade relationships",
+          "They enabled preservation and transmission of complex ideas",
+          "They were less important than spoken communication"
+        ],
+        correctAnswer: "They enabled preservation and transmission of complex ideas",
+        passageId: 2
+      },
+      {
+        id: 18,
+        section: "reading",
+        type: "reading",
+        content: "According to the passage, mobile technology has:",
+        options: [
+          "Replaced all other forms of communication",
+          "Made communication possible from virtually anywhere",
+          "Decreased the quality of human interaction",
+          "Only benefited business communications"
+        ],
+        correctAnswer: "Made communication possible from virtually anywhere",
+        passageId: 2
+      },
+      {
+        id: 19,
+        section: "reading",
+        type: "reading",
+        content: "The passage indicates that the internet created:",
+        options: [
+          "Problems with information sharing",
+          "A global network connecting billions of people",
+          "Confusion about communication methods",
+          "Barriers to international communication"
+        ],
+        correctAnswer: "A global network connecting billions of people",
+        passageId: 2
+      },
+      {
+        id: 20,
+        section: "reading",
+        type: "reading",
+        content: "Which of the following best describes the author's view of communication technology evolution?",
+        options: [
+          "It has been harmful to human relationships",
+          "It has only benefited wealthy individuals",
+          "It represents a remarkable progression that transformed society",
+          "It has reached its peak with current technology"
+        ],
+        correctAnswer: "It represents a remarkable progression that transformed society",
+        passageId: 2
+      }
+    ]
+  }
+];
+
+const sampleQuestions: Question[] = [
   {
     id: 2,
     section: "reading", 
@@ -171,10 +491,11 @@ Summarize the points made in the lecture, explaining how they cast doubt on the 
 ];
 
 export default function MockToefl() {
-  const [currentStep, setCurrentStep] = useState<"intro" | "section-select" | "test" | "results">("intro");
+  const [currentStep, setCurrentStep] = useState<"intro" | "instructions" | "test" | "results">("intro");
   const [selectedSections, setSelectedSections] = useState<string[]>([]);
   const [currentSection, setCurrentSection] = useState<string>("");
   const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [currentPassage, setCurrentPassage] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [timeRemaining, setTimeRemaining] = useState(0);
   const [isTestActive, setIsTestActive] = useState(false);
@@ -212,10 +533,15 @@ export default function MockToefl() {
   const startTest = () => {
     if (selectedSections.length === 0) return;
     
-    setCurrentStep("test");
+    setCurrentStep("instructions");
     setCurrentSection(selectedSections[0]);
     setCurrentQuestion(0);
+    setCurrentPassage(0);
     setAnswers({});
+  };
+
+  const startActualTest = () => {
+    setCurrentStep("test");
     const section = toeflSections.find(s => s.id === selectedSections[0]);
     setTimeRemaining(section ? section.duration * 60 : 3600);
     setIsTestActive(true);
@@ -328,7 +654,174 @@ export default function MockToefl() {
     );
   }
 
+  if (currentStep === "instructions") {
+    const currentSectionData = toeflSections.find(s => s.id === currentSection);
+    
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50"
+      >
+        <Header />
+        <div className="container mx-auto px-4 py-16">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <div className={`w-20 h-20 bg-gradient-to-r ${currentSectionData?.color} rounded-2xl flex items-center justify-center mx-auto mb-6`}>
+                {currentSectionData && <currentSectionData.icon className="w-10 h-10 text-white" />}
+              </div>
+              <h1 className="font-display text-4xl font-bold text-gray-900 mb-4">
+                {currentSectionData?.name} Section Instructions
+              </h1>
+            </div>
 
+            <Card className="p-8 mb-8">
+              <CardContent className="space-y-6">
+                {currentSection === "reading" && (
+                  <>
+                    <div className="space-y-4">
+                      <h2 className="text-2xl font-semibold text-gray-900">Reading Section Overview</h2>
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <h3 className="font-semibold text-lg mb-3">Format</h3>
+                          <ul className="space-y-2 text-gray-700">
+                            <li>• 2 reading passages</li>
+                            <li>• 10 questions per passage</li>
+                            <li>• 35 minutes total time</li>
+                            <li>• Academic texts (700+ words each)</li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-lg mb-3">Question Types</h3>
+                          <ul className="space-y-2 text-gray-700">
+                            <li>• Main idea questions</li>
+                            <li>• Detail questions</li>
+                            <li>• Vocabulary in context</li>
+                            <li>• Inference questions</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="bg-blue-50 p-6 rounded-lg">
+                      <h3 className="font-semibold text-lg mb-3 text-blue-900">Instructions</h3>
+                      <div className="space-y-2 text-blue-800">
+                        <p>• Read each passage carefully before answering questions</p>
+                        <p>• The passage will be displayed on the left side of your screen</p>
+                        <p>• Questions will appear on the right side</p>
+                        <p>• You can scroll through the passage while answering questions</p>
+                        <p>• Select the best answer for each question</p>
+                        <p>• You can review and change your answers before moving to the next passage</p>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {currentSection === "listening" && (
+                  <>
+                    <div className="space-y-4">
+                      <h2 className="text-2xl font-semibold text-gray-900">Listening Section Overview</h2>
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <h3 className="font-semibold text-lg mb-3">Format</h3>
+                          <ul className="space-y-2 text-gray-700">
+                            <li>• 2-3 academic lectures</li>
+                            <li>• 2-3 campus conversations</li>
+                            <li>• 6 questions per lecture</li>
+                            <li>• 5 questions per conversation</li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-lg mb-3">Duration</h3>
+                          <ul className="space-y-2 text-gray-700">
+                            <li>• 36 minutes total</li>
+                            <li>• Lectures: 3-5 minutes each</li>
+                            <li>• Conversations: 2-3 minutes each</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {currentSection === "speaking" && (
+                  <>
+                    <div className="space-y-4">
+                      <h2 className="text-2xl font-semibold text-gray-900">Speaking Section Overview</h2>
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <h3 className="font-semibold text-lg mb-3">Format</h3>
+                          <ul className="space-y-2 text-gray-700">
+                            <li>• 4 speaking tasks</li>
+                            <li>• 1 independent task</li>
+                            <li>• 3 integrated tasks</li>
+                            <li>• 16 minutes total</li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-lg mb-3">Timing</h3>
+                          <ul className="space-y-2 text-gray-700">
+                            <li>• 15-30 seconds preparation</li>
+                            <li>• 45-60 seconds speaking</li>
+                            <li>• Responses are recorded</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {currentSection === "writing" && (
+                  <>
+                    <div className="space-y-4">
+                      <h2 className="text-2xl font-semibold text-gray-900">Writing Section Overview</h2>
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <h3 className="font-semibold text-lg mb-3">Format</h3>
+                          <ul className="space-y-2 text-gray-700">
+                            <li>• 1 integrated writing task</li>
+                            <li>• Based on reading and listening</li>
+                            <li>• 29 minutes total</li>
+                            <li>• 150-225 words recommended</li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-lg mb-3">Task</h3>
+                          <ul className="space-y-2 text-gray-700">
+                            <li>• Read academic passage</li>
+                            <li>• Listen to related lecture</li>
+                            <li>• Write response explaining relationship</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+
+            <div className="flex justify-between">
+              <Button
+                variant="outline"
+                onClick={() => setCurrentStep("intro")}
+              >
+                Back to Section Selection
+              </Button>
+              
+              <Button
+                onClick={startActualTest}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-8"
+              >
+                Start {currentSectionData?.name} Section
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </div>
+          </div>
+        </div>
+        <Footer />
+      </motion.div>
+    );
+  }
 
   if (currentStep === "test") {
     const currentSectionData = toeflSections.find(s => s.id === currentSection);
