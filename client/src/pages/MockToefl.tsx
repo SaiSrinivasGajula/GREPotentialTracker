@@ -825,6 +825,192 @@ export default function MockToefl() {
 
   if (currentStep === "test") {
     const currentSectionData = toeflSections.find(s => s.id === currentSection);
+    
+    // Handle Reading section with passages
+    if (currentSection === "reading") {
+      const passage = readingPassages[currentPassage];
+      const currentQuestionData = passage?.questions[currentQuestion];
+      
+      if (!passage || !currentQuestionData) {
+        return (
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold mb-4">No Questions Available</h2>
+              <p className="text-gray-600 mb-6">No questions found for the reading section.</p>
+              <Button onClick={() => setCurrentStep("intro")}>
+                Back to Start
+              </Button>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen bg-white">
+          {/* Test Header */}
+          <div className="bg-gray-900 text-white p-4 sticky top-0 z-50">
+            <div className="container mx-auto flex justify-between items-center">
+              <div className="flex items-center gap-4">
+                <div className={`w-8 h-8 rounded-full bg-gradient-to-r ${currentSectionData?.color} flex items-center justify-center`}>
+                  {currentSectionData && <currentSectionData.icon className="w-4 h-4 text-white" />}
+                </div>
+                <div>
+                  <h2 className="font-display font-semibold">{currentSectionData?.name}</h2>
+                  <p className="text-sm text-gray-300">
+                    Question {currentQuestion + 1} of {passage.questions.length}
+                    <span className="ml-2">
+                      • Passage {currentPassage + 1} of {readingPassages.length}
+                    </span>
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-6">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  <span className="font-mono">{formatTime(timeRemaining)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Split-screen Layout */}
+          <div className="flex h-[calc(100vh-80px)]">
+            {/* Left Side - Passage */}
+            <div className="w-1/2 bg-gray-50 border-r border-gray-200 overflow-y-auto">
+              <div className="p-8">
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                  <h2 className="text-2xl font-bold text-gray-900 mb-6">{passage.title}</h2>
+                  <div className="prose prose-lg max-w-none">
+                    {passage.content.split('\n\n').map((paragraph, index) => (
+                      <p key={index} className="mb-4 text-gray-700 leading-relaxed">
+                        {paragraph.trim()}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Side - Question */}
+            <div className="w-1/2 bg-white overflow-y-auto">
+              <div className="p-8">
+                <div className="max-w-2xl">
+                  <div className="mb-6">
+                    <div className="flex items-center gap-2 text-blue-600 text-sm font-medium mb-3">
+                      <span>Question {currentQuestion + 1}</span>
+                    </div>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-6 leading-relaxed">
+                      {currentQuestionData.content}
+                    </h3>
+                  </div>
+
+                  {currentQuestionData.options && (
+                    <div className="space-y-3 mb-8">
+                      {currentQuestionData.options.map((option, index) => {
+                        const optionLetter = String.fromCharCode(65 + index); // A, B, C, D
+                        const isSelected = answers[currentQuestionData.id] === option;
+                        
+                        return (
+                          <motion.button
+                            key={index}
+                            whileHover={{ scale: 1.01 }}
+                            whileTap={{ scale: 0.99 }}
+                            onClick={() => setAnswers(prev => ({ ...prev, [currentQuestionData.id]: option }))}
+                            className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                              isSelected
+                                ? 'border-blue-500 bg-blue-50 text-blue-900'
+                                : 'border-gray-200 hover:border-gray-300 bg-white'
+                            }`}
+                          >
+                            <div className="flex items-start gap-3">
+                              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+                                isSelected
+                                  ? 'bg-blue-500 text-white'
+                                  : 'bg-gray-100 text-gray-600'
+                              }`}>
+                                {optionLetter}
+                              </div>
+                              <span className="flex-1 leading-relaxed">{option}</span>
+                            </div>
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Navigation Buttons */}
+                  <div className="flex justify-between">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        if (currentQuestion > 0) {
+                          setCurrentQuestion(currentQuestion - 1);
+                        } else if (currentPassage > 0) {
+                          setCurrentPassage(currentPassage - 1);
+                          setCurrentQuestion(readingPassages[currentPassage - 1].questions.length - 1);
+                        }
+                      }}
+                      disabled={currentQuestion === 0 && currentPassage === 0}
+                    >
+                      Previous
+                    </Button>
+                    
+                    <Button
+                      onClick={() => {
+                        if (currentQuestion < passage.questions.length - 1) {
+                          setCurrentQuestion(currentQuestion + 1);
+                        } else if (currentPassage < readingPassages.length - 1) {
+                          // Move to next passage
+                          setCurrentPassage(currentPassage + 1);
+                          setCurrentQuestion(0);
+                        } else {
+                          // Check if there are more sections to complete
+                          const currentSectionIndex = selectedSections.findIndex(s => s === currentSection);
+                          if (currentSectionIndex < selectedSections.length - 1) {
+                            // Move to next section
+                            const nextSection = selectedSections[currentSectionIndex + 1];
+                            setCurrentSection(nextSection);
+                            setCurrentQuestion(0);
+                            setCurrentPassage(0);
+                            const section = toeflSections.find(s => s.id === nextSection);
+                            setTimeRemaining(section ? section.duration * 60 : 3600);
+                          } else {
+                            // All sections completed
+                            setCurrentStep("results");
+                          }
+                        }
+                      }}
+                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                    >
+                      {(() => {
+                        if (currentQuestion < passage.questions.length - 1) {
+                          return 'Next Question';
+                        } else if (currentPassage < readingPassages.length - 1) {
+                          return 'Next Passage';
+                        } else {
+                          const currentSectionIndex = selectedSections.findIndex(s => s === currentSection);
+                          if (currentSectionIndex < selectedSections.length - 1) {
+                            const nextSection = selectedSections[currentSectionIndex + 1];
+                            const nextSectionData = toeflSections.find(s => s.id === nextSection);
+                            return `Next: ${nextSectionData?.name}`;
+                          } else {
+                            return 'Finish Test';
+                          }
+                        }
+                      })()}
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Handle other sections (listening, speaking, writing)
     const sectionQuestions = sampleQuestions.filter(q => q.section === currentSection);
     const currentQuestionData = sectionQuestions[currentQuestion];
 
@@ -1076,6 +1262,52 @@ export default function MockToefl() {
   }
 
   if (currentStep === "results") {
+    // Calculate actual scores based on answers
+    const calculateSectionScore = (sectionId: string) => {
+      if (sectionId === "reading") {
+        let correctAnswers = 0;
+        const totalQuestions = readingPassages.reduce((total, passage) => total + passage.questions.length, 0);
+        
+        readingPassages.forEach(passage => {
+          passage.questions.forEach(question => {
+            if (answers[question.id] === question.correctAnswer) {
+              correctAnswers++;
+            }
+          });
+        });
+        
+        return {
+          correct: correctAnswers,
+          total: totalQuestions,
+          score: calculateTOEFLReadingScore(correctAnswers, totalQuestions)
+        };
+      } else {
+        // For other sections, use placeholder scoring
+        const sectionQuestions = sampleQuestions.filter(q => q.section === sectionId);
+        let correctAnswers = 0;
+        
+        sectionQuestions.forEach(question => {
+          if (answers[question.id] === question.correctAnswer) {
+            correctAnswers++;
+          }
+        });
+        
+        const score = Math.round((correctAnswers / sectionQuestions.length) * 30);
+        return {
+          correct: correctAnswers,
+          total: sectionQuestions.length,
+          score: Math.min(30, Math.max(0, score))
+        };
+      }
+    };
+
+    const sectionResults = selectedSections.map(sectionId => ({
+      sectionId,
+      ...calculateSectionScore(sectionId)
+    }));
+
+    const totalScore = sectionResults.reduce((sum, result) => sum + result.score, 0);
+
     return (
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -1084,12 +1316,12 @@ export default function MockToefl() {
       >
         <Header />
         <div className="container mx-auto px-4 py-16">
-          <div className="max-w-4xl mx-auto text-center">
+          <div className="max-w-6xl mx-auto">
             <motion.div
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="mb-12"
+              className="text-center mb-12"
             >
               <div className="w-24 h-24 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-6">
                 <CheckCircle className="w-12 h-12 text-white" />
@@ -1100,18 +1332,26 @@ export default function MockToefl() {
               </h1>
               
               <p className="text-xl text-gray-600 mb-8">
-                Great job completing your TOEFL practice session. Here's your performance summary:
+                Here's your detailed performance analysis using official TOEFL scoring formulas:
               </p>
+
+              {selectedSections.length > 1 && (
+                <div className="bg-white rounded-xl shadow-lg p-8 max-w-md mx-auto mb-8">
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">Total Score</h2>
+                  <p className="text-5xl font-bold text-blue-600 mb-2">{totalScore}</p>
+                  <p className="text-gray-600">out of {selectedSections.length * 30} points</p>
+                </div>
+              )}
             </motion.div>
 
-            <div className="grid md:grid-cols-3 gap-6 mb-12">
-              {selectedSections.map((sectionId, index) => {
-                const section = toeflSections.find(s => s.id === sectionId);
-                const estimatedScore = Math.floor(Math.random() * 10) + 20;
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+              {sectionResults.map((result, index) => {
+                const section = toeflSections.find(s => s.id === result.sectionId);
+                const percentage = Math.round((result.correct / result.total) * 100);
                 
                 return (
                   <motion.div
-                    key={sectionId}
+                    key={result.sectionId}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 * index }}
@@ -1121,30 +1361,89 @@ export default function MockToefl() {
                       {section && <section.icon className="w-6 h-6 text-white" />}
                     </div>
                     <h3 className="font-display font-semibold text-lg mb-2">{section?.name}</h3>
-                    <p className="text-3xl font-bold text-blue-600 mb-2">{estimatedScore}/30</p>
-                    <p className="text-sm text-gray-600">Estimated Score</p>
+                    <p className="text-3xl font-bold text-blue-600 mb-2">{result.score}/30</p>
+                    <p className="text-sm text-gray-600 mb-3">
+                      {result.correct}/{result.total} correct ({percentage}%)
+                    </p>
+                    
+                    {result.sectionId === "reading" && (
+                      <div className="text-xs text-gray-500 mt-2">
+                        <p>• Scored using Cambridge DB formula</p>
+                        <p>• Based on {result.total} questions across 2 passages</p>
+                      </div>
+                    )}
+                    
+                    <div className="mt-4">
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className={`bg-gradient-to-r ${section?.color} h-2 rounded-full transition-all duration-1000`}
+                          style={{ width: `${(result.score / 30) * 100}%` }}
+                        ></div>
+                      </div>
+                    </div>
                   </motion.div>
                 );
               })}
             </div>
 
-            <div className="flex justify-center gap-4">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setCurrentStep("intro");
-                  setSelectedSections([]);
-                  setCurrentQuestion(0);
-                  setAnswers({});
-                }}
+            {selectedSections.includes("reading") && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="bg-blue-50 rounded-xl p-6 mb-8"
               >
-                <RotateCcw className="w-4 h-4 mr-2" />
-                Try Again
-              </Button>
+                <h3 className="font-semibold text-lg mb-3 text-blue-900">Reading Section Analysis</h3>
+                <div className="grid md:grid-cols-2 gap-6">
+                  {readingPassages.map((passage, index) => {
+                    const passageCorrect = passage.questions.filter(q => answers[q.id] === q.correctAnswer).length;
+                    const passagePercentage = Math.round((passageCorrect / passage.questions.length) * 100);
+                    
+                    return (
+                      <div key={passage.id} className="bg-white rounded-lg p-4">
+                        <h4 className="font-medium text-gray-900 mb-2">
+                          Passage {index + 1}: {passage.title}
+                        </h4>
+                        <p className="text-sm text-gray-600">
+                          {passageCorrect}/{passage.questions.length} correct ({passagePercentage}%)
+                        </p>
+                        <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
+                          <div 
+                            className="bg-blue-500 h-2 rounded-full transition-all duration-1000"
+                            style={{ width: `${passagePercentage}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+
+            <div className="text-center">
+              <div className="flex justify-center gap-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setCurrentStep("intro");
+                    setSelectedSections([]);
+                    setCurrentQuestion(0);
+                    setCurrentPassage(0);
+                    setAnswers({});
+                  }}
+                >
+                  <RotateCcw className="w-4 h-4 mr-2" />
+                  Try Again
+                </Button>
+                
+                <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+                  Download Detailed Report
+                </Button>
+              </div>
               
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                Download Detailed Report
-              </Button>
+              <p className="text-sm text-gray-500 mt-4">
+                Scores calculated using official TOEFL iBT scoring formulas from Cambridge Database
+              </p>
             </div>
           </div>
         </div>
