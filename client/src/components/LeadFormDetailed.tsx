@@ -88,16 +88,28 @@ export default function LeadFormDetailed({ answers, selectedSections, onSuccess,
         testType: "TOEFL"
       };
 
-      const response = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(leadData)
-      });
+      const response = await Promise.race([
+        fetch("/api/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(leadData)
+        }),
+        new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Request timeout')), 20000)
+        )
+      ]) as Response;
 
-      if (!response.ok) throw new Error("Failed to submit");
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: 'Unknown error' }));
+        throw new Error(errorData.message || "Failed to submit");
+      }
 
       setEmailStatus("success");
-      onSuccess();
+      
+      // Small delay to show success animation before transitioning
+      setTimeout(() => {
+        onSuccess();
+      }, 1500);
     } catch (error) {
       console.error("Error submitting lead:", error);
       setEmailStatus("error");

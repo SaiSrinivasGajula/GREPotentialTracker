@@ -31,6 +31,16 @@ export default function EmailNotification({
         
         return () => clearTimeout(timer);
       }
+      
+      // Auto-timeout for sending state after 30 seconds
+      if (status === "sending") {
+        const sendingTimeout = setTimeout(() => {
+          setIsVisible(false);
+          setTimeout(() => onClose?.(), 300);
+        }, 30000);
+        
+        return () => clearTimeout(sendingTimeout);
+      }
     } else {
       setIsVisible(false);
     }
