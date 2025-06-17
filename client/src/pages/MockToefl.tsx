@@ -1,10 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Clock, BookOpen, Mic, Volume2, Play, Pause, RotateCcw, ArrowRight, CheckCircle } from "lucide-react";
+import { Clock, BookOpen, Mic, Volume2, Play, Pause, RotateCcw, ArrowRight, CheckCircle, Mail, Phone, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { leadFormSchema, type LeadFormData } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
@@ -491,14 +499,16 @@ Summarize the points made in the lecture, explaining how they cast doubt on the 
 ];
 
 export default function MockToefl() {
-  const [currentStep, setCurrentStep] = useState<"intro" | "instructions" | "test" | "results">("intro");
+  const [currentStep, setCurrentStep] = useState<"intro" | "instructions" | "test" | "review" | "leadForm" | "leadFormDetails" | "results">("intro");
   const [selectedSections, setSelectedSections] = useState<string[]>([]);
   const [currentSection, setCurrentSection] = useState<string>("");
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [currentPassage, setCurrentPassage] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [reviewedQuestions, setReviewedQuestions] = useState<Set<string>>(new Set());
   const [timeRemaining, setTimeRemaining] = useState(0);
   const [isTestActive, setIsTestActive] = useState(false);
+  const [showReviewPanel, setShowReviewPanel] = useState(false);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -545,6 +555,66 @@ export default function MockToefl() {
     const section = toeflSections.find(s => s.id === selectedSections[0]);
     setTimeRemaining(section ? section.duration * 60 : 3600);
     setIsTestActive(true);
+  };
+
+  const getQuestionStatus = (questionId: string) => {
+    if (answers[questionId]) {
+      return reviewedQuestions.has(questionId) ? "reviewed" : "answered";
+    }
+    return reviewedQuestions.has(questionId) ? "marked" : "unanswered";
+  };
+
+  const getAllQuestions = () => {
+    let allQuestions: Array<{ id: string; questionNumber: number; passageNumber?: number; section: string }> = [];
+    
+    if (selectedSections.includes("reading")) {
+      readingPassages.forEach((passage, passageIndex) => {
+        passage.questions.forEach((question, questionIndex) => {
+          allQuestions.push({
+            id: question.id.toString(),
+            questionNumber: questionIndex + 1,
+            passageNumber: passageIndex + 1,
+            section: "reading"
+          });
+        });
+      });
+    }
+    
+    selectedSections.forEach(sectionId => {
+      if (sectionId !== "reading") {
+        const sectionQuestions = sampleQuestions.filter(q => q.section === sectionId);
+        sectionQuestions.forEach((question, index) => {
+          allQuestions.push({
+            id: question.id.toString(),
+            questionNumber: index + 1,
+            section: sectionId
+          });
+        });
+      }
+    });
+    
+    return allQuestions;
+  };
+
+  const navigateToQuestion = (questionId: string) => {
+    const allQuestions = getAllQuestions();
+    const targetQuestion = allQuestions.find(q => q.id === questionId);
+    
+    if (!targetQuestion) return;
+    
+    if (targetQuestion.section === "reading") {
+      const passageIndex = (targetQuestion.passageNumber || 1) - 1;
+      const questionIndex = (targetQuestion.questionNumber || 1) - 1;
+      setCurrentSection("reading");
+      setCurrentPassage(passageIndex);
+      setCurrentQuestion(questionIndex);
+    } else {
+      setCurrentSection(targetQuestion.section);
+      setCurrentQuestion((targetQuestion.questionNumber || 1) - 1);
+      setCurrentPassage(0);
+    }
+    
+    setShowReviewPanel(false);
   };
 
   if (currentStep === "intro") {
@@ -866,6 +936,14 @@ export default function MockToefl() {
               </div>
               
               <div className="flex items-center gap-6">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowReviewPanel(!showReviewPanel)}
+                  className="text-white border-white hover:bg-white hover:text-gray-900"
+                >
+                  Review ({reviewedQuestions.size})
+                </Button>
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4" />
                   <span className="font-mono">{formatTime(timeRemaining)}</span>
@@ -873,6 +951,66 @@ export default function MockToefl() {
               </div>
             </div>
           </div>
+
+          {/* Review Panel */}
+          {showReviewPanel && (
+            <div className="bg-white border-b border-gray-200 p-4">
+              <div className="container mx-auto">
+                <h3 className="font-semibold text-lg mb-4">Question Review</h3>
+                <div className="grid grid-cols-10 gap-2 max-w-4xl">
+                  {getAllQuestions().map((question) => {
+                    const status = getQuestionStatus(question.id);
+                    const isCurrentQuestion = 
+                      (currentSection === "reading" && 
+                       question.section === "reading" && 
+                       question.passageNumber === currentPassage + 1 && 
+                       question.questionNumber === currentQuestion + 1) ||
+                      (currentSection !== "reading" && 
+                       question.section === currentSection && 
+                       question.questionNumber === currentQuestion + 1);
+                    
+                    return (
+                      <button
+                        key={question.id}
+                        onClick={() => navigateToQuestion(question.id)}
+                        className={`w-10 h-10 rounded-lg text-sm font-medium border-2 transition-all ${
+                          isCurrentQuestion
+                            ? 'border-blue-500 bg-blue-500 text-white'
+                            : status === "answered"
+                            ? 'border-green-500 bg-green-100 text-green-700 hover:bg-green-200'
+                            : status === "reviewed"
+                            ? 'border-orange-500 bg-orange-100 text-orange-700 hover:bg-orange-200'
+                            : status === "marked"
+                            ? 'border-yellow-500 bg-yellow-100 text-yellow-700 hover:bg-yellow-200'
+                            : 'border-gray-300 bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        }`}
+                      >
+                        {question.section === "reading" ? `${question.passageNumber}-${question.questionNumber}` : question.questionNumber}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center gap-6 mt-4 text-sm">
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-green-100 border border-green-500 rounded"></div>
+                    <span>Answered</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-orange-100 border border-orange-500 rounded"></div>
+                    <span>Answered & Reviewed</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-yellow-100 border border-yellow-500 rounded"></div>
+                    <span>Marked for Review</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 bg-gray-100 border border-gray-300 rounded"></div>
+                    <span>Not Answered</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Split-screen Layout */}
           <div className="flex h-[calc(100vh-80px)]">
@@ -897,8 +1035,32 @@ export default function MockToefl() {
               <div className="p-8">
                 <div className="max-w-2xl">
                   <div className="mb-6">
-                    <div className="flex items-center gap-2 text-blue-600 text-sm font-medium mb-3">
-                      <span>Question {currentQuestion + 1}</span>
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2 text-blue-600 text-sm font-medium">
+                        <span>Question {currentQuestion + 1}</span>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          const questionId = currentQuestionData.id.toString();
+                          setReviewedQuestions(prev => {
+                            const newSet = new Set(prev);
+                            if (newSet.has(questionId)) {
+                              newSet.delete(questionId);
+                            } else {
+                              newSet.add(questionId);
+                            }
+                            return newSet;
+                          });
+                        }}
+                        className={reviewedQuestions.has(currentQuestionData.id.toString()) 
+                          ? "border-orange-500 text-orange-600 bg-orange-50"
+                          : "border-gray-300"
+                        }
+                      >
+                        {reviewedQuestions.has(currentQuestionData.id.toString()) ? "Unmark" : "Mark for Review"}
+                      </Button>
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 mb-6 leading-relaxed">
                       {currentQuestionData.content}
@@ -956,51 +1118,61 @@ export default function MockToefl() {
                       Previous
                     </Button>
                     
-                    <Button
-                      onClick={() => {
-                        if (currentQuestion < passage.questions.length - 1) {
-                          setCurrentQuestion(currentQuestion + 1);
-                        } else if (currentPassage < readingPassages.length - 1) {
-                          // Move to next passage
-                          setCurrentPassage(currentPassage + 1);
-                          setCurrentQuestion(0);
-                        } else {
-                          // Check if there are more sections to complete
-                          const currentSectionIndex = selectedSections.findIndex(s => s === currentSection);
-                          if (currentSectionIndex < selectedSections.length - 1) {
-                            // Move to next section
-                            const nextSection = selectedSections[currentSectionIndex + 1];
-                            setCurrentSection(nextSection);
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => setCurrentStep("leadForm")}
+                        className="bg-green-600 hover:bg-green-700 text-white border-green-600"
+                      >
+                        Finish Test
+                      </Button>
+                      
+                      <Button
+                        onClick={() => {
+                          if (currentQuestion < passage.questions.length - 1) {
+                            setCurrentQuestion(currentQuestion + 1);
+                          } else if (currentPassage < readingPassages.length - 1) {
+                            // Move to next passage
+                            setCurrentPassage(currentPassage + 1);
                             setCurrentQuestion(0);
-                            setCurrentPassage(0);
-                            const section = toeflSections.find(s => s.id === nextSection);
-                            setTimeRemaining(section ? section.duration * 60 : 3600);
                           } else {
-                            // All sections completed
-                            setCurrentStep("results");
+                            // Check if there are more sections to complete
+                            const currentSectionIndex = selectedSections.findIndex(s => s === currentSection);
+                            if (currentSectionIndex < selectedSections.length - 1) {
+                              // Move to next section
+                              const nextSection = selectedSections[currentSectionIndex + 1];
+                              setCurrentSection(nextSection);
+                              setCurrentQuestion(0);
+                              setCurrentPassage(0);
+                              const section = toeflSections.find(s => s.id === nextSection);
+                              setTimeRemaining(section ? section.duration * 60 : 3600);
+                            } else {
+                              // All sections completed
+                              setCurrentStep("leadForm");
+                            }
                           }
-                        }
-                      }}
-                      className="bg-blue-600 hover:bg-blue-700 text-white"
-                    >
-                      {(() => {
-                        if (currentQuestion < passage.questions.length - 1) {
-                          return 'Next Question';
-                        } else if (currentPassage < readingPassages.length - 1) {
-                          return 'Next Passage';
-                        } else {
-                          const currentSectionIndex = selectedSections.findIndex(s => s === currentSection);
-                          if (currentSectionIndex < selectedSections.length - 1) {
-                            const nextSection = selectedSections[currentSectionIndex + 1];
-                            const nextSectionData = toeflSections.find(s => s.id === nextSection);
-                            return `Next: ${nextSectionData?.name}`;
+                        }}
+                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                      >
+                        {(() => {
+                          if (currentQuestion < passage.questions.length - 1) {
+                            return 'Next Question';
+                          } else if (currentPassage < readingPassages.length - 1) {
+                            return 'Next Passage';
                           } else {
-                            return 'Finish Test';
+                            const currentSectionIndex = selectedSections.findIndex(s => s === currentSection);
+                            if (currentSectionIndex < selectedSections.length - 1) {
+                              const nextSection = selectedSections[currentSectionIndex + 1];
+                              const nextSectionData = toeflSections.find(s => s.id === nextSection);
+                              return `Next: ${nextSectionData?.name}`;
+                            } else {
+                              return 'Next';
+                            }
                           }
-                        }
-                      })()}
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
+                        })()}
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1258,6 +1430,98 @@ export default function MockToefl() {
           </motion.div>
         </div>
       </div>
+    );
+  }
+
+  if (currentStep === "leadForm") {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50"
+      >
+        <Header />
+        <div className="container mx-auto px-4 py-16">
+          <div className="max-w-2xl mx-auto text-center">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="mb-12"
+            >
+              <div className="w-24 h-24 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                <CheckCircle className="w-12 h-12 text-white" />
+              </div>
+              
+              <h1 className="font-display text-4xl font-bold text-gray-900 mb-4">
+                Great Job!
+              </h1>
+              
+              <p className="text-xl text-gray-600 mb-8">
+                You've completed your TOEFL practice session. Would you like access to more comprehensive practice tests and personalized study materials?
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="space-y-6"
+            >
+              <Card className="p-8">
+                <CardContent>
+                  <h2 className="text-2xl font-semibold text-gray-900 mb-6">
+                    Get Your Complete Assessment Results
+                  </h2>
+                  
+                  <div className="bg-blue-50 rounded-xl p-6 mb-6">
+                    <h3 className="font-semibold text-lg mb-3 text-blue-900">What You'll Receive:</h3>
+                    <ul className="space-y-2 text-blue-800 text-left">
+                      <li className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4" />
+                        Detailed score breakdown with official TOEFL scaling
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4" />
+                        Personalized study recommendations
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4" />
+                        Access to additional practice tests
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4" />
+                        Expert tips for your weak areas
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                    <Button
+                      size="lg"
+                      onClick={() => setCurrentStep("leadFormDetails")}
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4"
+                    >
+                      Yes, Send My Results & More Tests
+                      <ArrowRight className="w-5 h-5 ml-2" />
+                    </Button>
+                    
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      onClick={() => setCurrentStep("results")}
+                      className="px-8 py-4"
+                    >
+                      No Thanks, Just Show Results
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+        </div>
+        <Footer />
+      </motion.div>
     );
   }
 
