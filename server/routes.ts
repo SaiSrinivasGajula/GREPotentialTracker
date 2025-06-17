@@ -31,26 +31,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Check if lead with this email already exists
       const existingLead = await storage.getLeadByEmail(leadData.email);
+      let leadToEmail = null;
+      
       if (existingLead) {
-        return res.status(409).json({ 
-          message: "A lead with this email already exists" 
-        });
+        // Update existing lead with new test data if it's a different test type
+        if (existingLead.testType !== leadData.testType) {
+          // For now, just resend the email with the existing lead data but new test type
+          leadToEmail = { ...existingLead, testType: leadData.testType, quantScore: leadData.quantScore, verbalScore: leadData.verbalScore, totalScore: leadData.totalScore };
+        } else {
+          // Same test type, just resend the existing email
+          leadToEmail = existingLead;
+        }
+      } else {
+        // Create new lead
+        leadToEmail = await storage.createLead(leadData);
       }
 
-      // Create new lead
-      const newLead = await storage.createLead(leadData);
-      
       // Send score email
-      const emailSent = await emailService.sendScoreEmail(newLead);
+      const emailSent = await emailService.sendScoreEmail(leadToEmail);
       
-      // Export to Google Sheets
-      const sheetsService = getGoogleSheetsService();
-      const exportedToSheets = await sheetsService.appendLeadToSheet(newLead);
-      log(`Lead ${newLead.id} exported to Google Sheets: ${exportedToSheets}`, "routes");
+      // Export to Google Sheets (only for new leads)
+      let exportedToSheets = false;
+      if (!existingLead) {
+        const sheetsService = getGoogleSheetsService();
+        exportedToSheets = await sheetsService.appendLeadToSheet(leadToEmail);
+        log(`Lead ${leadToEmail.id} exported to Google Sheets: ${exportedToSheets}`, "routes");
+      }
       
       return res.status(201).json({
-        message: "Lead successfully created",
-        lead: newLead,
+        message: existingLead ? "Email resent successfully" : "Lead successfully created",
+        lead: leadToEmail,
         emailSent: emailSent,
         exportedToSheets: exportedToSheets
       });
