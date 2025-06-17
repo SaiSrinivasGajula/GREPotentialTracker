@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import EmailNotification from './EmailNotification';
 
 interface LeadFormDetailedProps {
   answers: Record<string, string>;
@@ -18,6 +19,7 @@ interface LeadFormDetailedProps {
 export default function LeadFormDetailed({ answers, selectedSections, onSuccess, onBack }: LeadFormDetailedProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -35,6 +37,7 @@ export default function LeadFormDetailed({ answers, selectedSections, onSuccess,
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setEmailStatus("sending");
     
     try {
       // Calculate TOEFL scores for lead data
@@ -93,14 +96,11 @@ export default function LeadFormDetailed({ answers, selectedSections, onSuccess,
 
       if (!response.ok) throw new Error("Failed to submit");
 
-      toast({
-        title: "Success!",
-        description: "Your information has been saved. Check your email for detailed results and additional practice tests.",
-      });
-
+      setEmailStatus("success");
       onSuccess();
     } catch (error) {
       console.error("Error submitting lead:", error);
+      setEmailStatus("error");
       toast({
         title: "Error",
         description: "Failed to save your information. Please try again.",
@@ -255,6 +255,10 @@ export default function LeadFormDetailed({ answers, selectedSections, onSuccess,
         </div>
       </div>
       <Footer />
+      <EmailNotification
+        status={emailStatus}
+        onClose={() => setEmailStatus("idle")}
+      />
     </motion.div>
   );
 }
